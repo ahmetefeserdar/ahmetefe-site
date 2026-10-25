@@ -3,8 +3,8 @@
 Every cutout is resampled to one shared physical scale (PX_PER_MM) and cropped
 exactly to its own silhouette, so the files themselves carry the true relative
 sizes: the A7C body really is about three times the width of the 40mm lens. The
-page only has to pick one millimetre-to-pixel ratio and the arrangement stays
-proportional at every breakpoint.
+full-size cutouts preserve those proportions. Small WebP derivatives in icons/
+fit each item independently into a 144px box for the compact gear list.
 
 Each entry anchors the object against a measured dimension of the real product.
 """
@@ -79,5 +79,10 @@ for name, spec in KIT.items():
 
     destination = ROOT / f"{name}-cutout.png"
     picture.save(destination, optimize=True)
+    icon = picture.copy()
+    icon.thumbnail((144, 144), Image.Resampling.LANCZOS)
+    icon_directory = ROOT / "icons"
+    icon_directory.mkdir(exist_ok=True)
+    icon.save(icon_directory / f"{name}.webp", quality=88, method=6)
     print(f"{destination.name:<20} {picture.width:>4} x {picture.height:<4} px "
           f"= {picture.width / PX_PER_MM:5.1f} x {picture.height / PX_PER_MM:5.1f} mm")

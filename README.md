@@ -22,6 +22,7 @@ Deploy that directory; `next start` is not supported by this static-export setup
 - `assets/thesis/`: supporting thesis images and the full-size teaser master.
 - `assets/brand/`: full-size logo mark and social preview masters; `public/` holds the compressed copies.
 - `scripts/`: image preparation tools.
+- `docs/`: project notes, including [future gear grouping](docs/gear-roadmap.md).
 - `design-archive/`: deliberate design snapshots and retired experiments for rollback.
 - `.next/`, `out/`, `node_modules/`: generated, ignored directories.
 
