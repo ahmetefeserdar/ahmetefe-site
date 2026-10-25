@@ -8,6 +8,7 @@ import SensorField from "./SensorField";
 import CityPreview from "./CityPreview";
 import MergeEnergy from "./MergeEnergy";
 import GearDisplay from "./GearDisplay";
+import LensesProject from "./LensesProject";
 
 type Photo = {
   id: number;
@@ -509,7 +510,7 @@ export default function Portfolio() {
     return () => { window.removeEventListener("scroll", update); cancelAnimationFrame(frame); };
   }, []);
 
-  // One indicator slides between the primary links rather than five separate
+  // One indicator slides between the primary links rather than separate
   // dots blinking on and off, so the header reads as a single moving mark.
   useEffect(() => {
     const nav = navRef.current;
@@ -518,7 +519,7 @@ export default function Portfolio() {
     const measure = () => {
       const link = current.getBoundingClientRect();
       const frame = nav.getBoundingClientRect();
-      setMarker({ left: link.left - frame.left, top: link.bottom - frame.top, width: link.width });
+      setMarker({ left: link.left - frame.left + nav.scrollLeft, top: link.bottom - frame.top, width: link.width });
     };
     measure();
     window.addEventListener("resize", measure);
@@ -596,7 +597,7 @@ export default function Portfolio() {
         </a>
         <nav aria-label="Primary navigation" ref={navRef}>
           {marker && <span className="nav-marker" aria-hidden="true" style={{ "--marker-left": `${marker.left}px`, "--marker-top": `${marker.top}px`, "--marker-width": `${marker.width}px` } as CSSProperties} />}
-          {[["profile", "Profile"], ["journey", "Journey"], ["thesis", "Thesis"]].map(([id, label]) =>
+          {[["profile", "Profile"], ["journey", "Journey"], ["thesis", "Thesis"], ["lenses-fyi", "Side project"]].map(([id, label]) =>
             <a key={id} href={`#${id}`} data-primary aria-current={activeSection === id ? "location" : undefined}>{label}</a>)}
           <div className="nav-group">
             <a href="#photography" data-primary aria-current={activeSection === "photography" ? "location" : undefined}>Photography</a>
@@ -772,6 +773,8 @@ export default function Portfolio() {
             <div><span className="eyebrow">What the comparisons showed</span><h3>Coherence matters.</h3><p>Qualitative comparisons with K-means, raw SLIC, and simulated detector masks showed more cohesive regions and smoother stitch-flow previews. Fine textures, image-dependent thresholds, and robust polygon conversion remain challenges; automatic direction hints can still benefit from manual refinement.</p></div>
           </div>
         </section>
+
+        <LensesProject />
 
         <section className="photography photo-room" id="photography">
           <div className="photography-head">

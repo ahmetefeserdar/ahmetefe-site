@@ -1,0 +1,42 @@
+.project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 80px);
+  margin: 0 3.4vw;
+  padding: clamp(32px, 4.5vw, 64px) 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+}
+.copy { max-width: 540px; }
+.eyebrow {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font: 10px/1.6 var(--font-geist-mono);
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+.copy h2 {
+  margin: 0;
+  font: 500 clamp(40px, 4.5vw, 68px)/1 var(--font-geist-sans);
+  letter-spacing: -.06em;
+}
+.copy h2 span { color: var(--accent-text); font-family: var(--serif); font-weight: 400; font-style: italic; }
+.description { max-width: 50ch; margin: 22px 0 0; font-size: 15px; line-height: 1.75; }
+.note { max-width: 47ch; margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.stack { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 18px 0 0; padding: 0; list-style: none; color: var(--muted); font: 10px/1.5 var(--font-geist-mono); }
+.visit { display: inline-flex; align-items: center; gap: 24px; margin-top: 24px; padding: 6px 0; border-bottom: 1px solid var(--accent-text); font-size: 14px; font-weight: 500; }
+.visit:hover { color: var(--accent-text); }
+.visit:focus-visible,.preview:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 5px; }
+.preview { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: #f5f5fa; box-shadow: 0 12px 32px rgb(0 0 0 / .06); }
+.previewBar { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); color: var(--ink); background: var(--paper); font: 10px/1.4 var(--font-geist-mono); }
+.previewBar > span:last-child { margin-left: auto; color: var(--muted); font-size: 9px; }
+.siteIcon { width: 12px; height: 12px; flex-shrink: 0; fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.preview img { display: block; width: 100%; height: auto; aspect-ratio: 1.55; object-fit: cover; object-position: top; }
+@media (max-width: 760px) {
+  .project { grid-template-columns: minmax(0, 1fr); margin-inline: 20px; padding-block: 36px; gap: 28px; }
+  .copy { max-width: 560px; }
+  .copy h2 { font-size: 46px; }
+  .description { font-size: 14px; }
+  .preview { max-width: 560px; }
+}

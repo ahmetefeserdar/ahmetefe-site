@@ -673,9 +673,11 @@ html[data-theme="light"] { color-scheme:light; }
    listed. Measured at 390px — every control below reached at least 40px. */
 @media(max-width:700px) {
   .topbar { padding-inline:16px;column-gap:10px; }
-  .topbar nav { justify-content:space-between;gap:0; }
+  .topbar nav { justify-content:space-between;gap:0;overflow-x:auto;scrollbar-width:none; }
+  .topbar nav::-webkit-scrollbar { display:none; }
+  .topbar nav > a,.topbar nav > .nav-group { flex-shrink:0;white-space:nowrap; }
   /* The photography sublinks are 22px tall here and the section is a scroll
-     away regardless, so the phone header carries the five primary links only. */
+     away regardless, so the phone header carries primary links only. */
   .topbar .nav-submenu { display:none; }
   .topbar .nav-group { display:flex;padding:0; }
   .topbar nav > a,.topbar .nav-group > a { display:flex;align-items:center;min-height:44px;padding-inline:8px;font-size:12px; }
