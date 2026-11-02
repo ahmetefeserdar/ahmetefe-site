@@ -29,6 +29,13 @@ KIT = {
     "strap": {"source": "strap.jpg", "mm_h": 205.0},     # Wrist Strap Air, hanging
 }
 
+# These appear only as compact thumbnails, without a physical-scale display.
+ICON_ONLY = {
+    "minolta-xd": "minolta-xd.jpg",
+    "minolta-md50": "minolta-md50.jpg",
+    "shoulder-strap": "shoulder-strap.jpg",
+}
+
 
 def matte(picture: Image.Image, name: str) -> Image.Image:
     """Replace the neutral studio backdrop with transparency."""
@@ -41,7 +48,7 @@ def matte(picture: Image.Image, name: str) -> Image.Image:
     labels, _ = ndimage.label(neutral_white)
     border = np.unique(np.concatenate((labels[0], labels[-1], labels[:, 0], labels[:, -1])))
     background = np.isin(labels, border[border != 0])
-    if name == "strap":
+    if name in {"strap", "shoulder-strap"}:
         # The empty wrist loop is also background, although fully enclosed.
         sizes = np.bincount(labels.ravel())
         background |= neutral_white & (sizes[labels] > 1000)
@@ -86,3 +93,11 @@ for name, spec in KIT.items():
     icon.save(icon_directory / f"{name}.webp", quality=88, method=6)
     print(f"{destination.name:<20} {picture.width:>4} x {picture.height:<4} px "
           f"= {picture.width / PX_PER_MM:5.1f} x {picture.height / PX_PER_MM:5.1f} mm")
+
+
+for name, source in ICON_ONLY.items():
+    picture = matte(Image.open(SOURCES / source).convert("RGBA"), name)
+    picture = picture.crop(picture.getbbox())
+    picture.thumbnail((144, 144), Image.Resampling.LANCZOS)
+    picture.save(ROOT / "icons" / f"{name}.webp", quality=88, method=6)
+    print(f"{name}.webp: {picture.width} x {picture.height} px")

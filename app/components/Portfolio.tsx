@@ -9,6 +9,7 @@ import CityPreview from "./CityPreview";
 import MergeEnergy from "./MergeEnergy";
 import GearDisplay from "./GearDisplay";
 import LensesProject from "./LensesProject";
+import quoteStyles from "./ProfileQuote.module.css";
 
 type Photo = {
   id: number;
@@ -645,12 +646,14 @@ export default function Portfolio() {
           <div className="hero-copy">
             <div className="identity-block">
               <h1><span>Ahmet Efe</span>{" "}<em>Serdar.</em></h1>
-              <p className="profile-lede">Building systems.<br />Thinking in images.</p>
             </div>
             <div className="hero-bottom profile-statement">
-              <p>I&apos;m a software engineer and an M.Sc. student at ETH Zürich, focused on computer graphics and visual computing. I like understanding how things work—from the systems behind a product to the geometry and light behind an image.</p>
+              <p>I&apos;m a software engineer and an M.Sc. student at ETH Zürich, focused on computer graphics and visual computing. I like understanding how things work, from the systems behind a product to the geometry and light behind an image.</p>
               <p>At Midas, I build backend systems for global markets. Away from the keyboard, I explore Zürich, Istanbul, and the places between them with a camera.</p>
             </div>
+            <blockquote className={quoteStyles.reflection}>
+              <p>Photography teaches me that gaining something means letting something go. Better quality can mean more weight; convenience can mean less flexibility. Having it all costs money. Wait until you’re ready, and you miss the moment. Wait for perfection, and you miss the fun.</p>
+            </blockquote>
             <div className="profile-links"><a href="#journey">Explore my work <Arrow diagonal /></a><a href="#photography">Through my lens <Arrow diagonal /></a></div>
           </div>
 
@@ -675,6 +678,7 @@ export default function Portfolio() {
               <div><dt>Languages</dt><dd>Turkish · English · German</dd></div>
             </dl>
           </div>
+
         </section>
 
         <section className="journey section-grid" id="journey">

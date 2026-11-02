@@ -1,35 +1,80 @@
 import Image from "next/image";
 import styles from "./GearDisplay.module.css";
 
-const kit = [
-  { id: "camera", category: "Camera", name: "Sony A7C", detail: "Silver · full-frame mirrorless", width: 144, height: 52 },
-  { id: "sony", category: "Zoom lens", name: "Sony FE 28–60mm", detail: "The compact kit zoom", width: 144, height: 144 },
-  { id: "viltrox", category: "Prime lens", name: "Viltrox 40mm ƒ/2.5", detail: "A small everyday prime", width: 132, height: 144 },
-  { id: "phone", category: "Everyday camera", name: "iPhone 14 Pro Max", detail: "Silver · always within reach", width: 71, height: 144 },
-  { id: "strap", category: "Wrist strap", name: "PGYTECH Wrist Strap Air", detail: "Oak Grey", width: 24, height: 144 },
+type Gear = {
+  id: string;
+  name: string;
+  detail: string;
+  width: number;
+  height: number;
+};
+
+const systems = [
+  {
+    camera: { id: "camera", name: "Sony A7C", detail: "Digital · Silver · Sony E mount", width: 144, height: 52 },
+    lenses: [
+      { id: "sony", name: "Sony FE 28–60mm", detail: "Zoom lens · Sony E mount", width: 144, height: 144 },
+      { id: "viltrox", name: "Viltrox 40mm ƒ/2.5", detail: "Prime lens · Sony E mount", width: 132, height: 144 },
+    ],
+  },
+  {
+    camera: { id: "minolta-xd", name: "Minolta XD", detail: "35mm film · Black · Minolta SR mount", width: 144, height: 103 },
+    lenses: [
+      { id: "minolta-md50", name: "Minolta MD 50mm ƒ/1.4", detail: "Manual-focus prime · Minolta SR mount", width: 134, height: 144 },
+    ],
+  },
 ];
+
+const phone: Gear = { id: "phone", name: "iPhone 14 Pro Max", detail: "Silver · Built-in lenses", width: 71, height: 144 };
+const straps: Gear[] = [
+  { id: "strap", name: "PGYTECH Wrist Strap Air", detail: "Oak Grey", width: 24, height: 144 },
+  { id: "shoulder-strap", name: "PGYTECH Camera Shoulder Strap", detail: "Rock Grey", width: 52, height: 144 },
+];
+
+function Thumbnail({ gear }: { gear: Gear }) {
+  return (
+    <span className={styles.thumbnail}>
+      <Image src={`/gear/icons/${gear.id}.webp`} alt="" width={gear.width} height={gear.height} loading="lazy" unoptimized />
+    </span>
+  );
+}
+
+function GearItem({ gear }: { gear: Gear }) {
+  return (
+    <li className={styles.item}>
+      <Thumbnail gear={gear} />
+      <div className={styles.text}><p className={styles.name}>{gear.name}</p><p className={styles.detail}>{gear.detail}</p></div>
+    </li>
+  );
+}
 
 export default function GearDisplay() {
   return (
     <section className={styles.gear} id="gear" aria-labelledby="gear-title">
       <header className={styles.heading}>
-        <p className={styles.eyebrow}>Camera gear</p>
+        <p className="eyebrow">Camera gear</p>
         <h3 id="gear-title">What I shoot <em>with.</em></h3>
       </header>
-      <ul className={styles.items}>
-        {kit.map((gear) => (
-          <li key={gear.id} className={styles.item}>
-            <span className={styles.thumbnail}>
-              <Image src={`/gear/icons/${gear.id}.webp`} alt="" width={gear.width} height={gear.height} loading="lazy" unoptimized />
-            </span>
-            <div className={styles.text}>
-              <span className={styles.category}>{gear.category}</span>
-              <h4>{gear.name}</h4>
-              <p>{gear.detail}</p>
-            </div>
-          </li>
+      <div className={styles.groups}>
+        {systems.map(({ camera, lenses }) => (
+          <section key={camera.id} className={styles.system} aria-labelledby={`gear-${camera.id}`}>
+            <header className={styles.camera}>
+              <Thumbnail gear={camera} />
+              <div className={styles.text}><h4 id={`gear-${camera.id}`}>{camera.name}</h4><p className={styles.detail}>{camera.detail}</p></div>
+            </header>
+            <p className={`eyebrow ${styles.lensLabel}`}>Lenses for this camera</p>
+            <ul className={styles.items}>{lenses.map(lens => <GearItem key={lens.id} gear={lens} />)}</ul>
+          </section>
         ))}
-      </ul>
+        <section className={styles.support} aria-labelledby="everyday-gear-title">
+          <h4 id="everyday-gear-title" className="eyebrow">Everyday camera</h4>
+          <ul className={styles.items}><GearItem gear={phone} /></ul>
+        </section>
+        <section className={styles.support} aria-labelledby="accessory-gear-title">
+          <h4 id="accessory-gear-title" className="eyebrow">Straps</h4>
+          <ul className={styles.items}>{straps.map(strap => <GearItem key={strap.id} gear={strap} />)}</ul>
+        </section>
+      </div>
     </section>
   );
 }

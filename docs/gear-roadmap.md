@@ -1,21 +1,17 @@
-# Future gear grouping
+# Gear grouping
 
-Recorded on 26 October 2026.
+Updated on 2 November 2026.
 
-Ahmet Efe plans to get a 35mm SLR. As more cameras, lenses, and accessories are
-added, revisit the gear section's flat list and consider grouping items by camera
-system or shooting setup.
+The collection now includes a black Minolta XD and a Minolta MD 50mm f/1.4.
+The gear section groups each interchangeable-lens camera with its own lenses:
 
-Possible groups, to decide when the collection grows:
+- Sony A7C: Sony FE 28–60mm and Viltrox 40mm f/2.5, Sony E mount.
+- Minolta XD: Minolta MD 50mm f/1.4, Minolta SR mount.
+- Everyday camera: iPhone 14 Pro Max, with built-in lenses.
+- Straps: PGYTECH Wrist Strap Air (Oak Grey) and Camera Shoulder Strap (Rock Grey).
 
-- Digital: the Sony A7C and its lenses.
-- 35mm film: the future SLR and its lenses.
-- Everyday camera: the iPhone.
-- Shared accessories: straps and other items used across setups.
-
-Keep the compact product thumbnails beside their names. Avoid returning to the
-large display panel. Groups should remain easy to scan on desktop and stack
-clearly on phones.
-
-This is a future design note, not a change to the current inventory. The SLR
-model and final grouping are undecided; add the camera when it is acquired.
+Keep the compact product thumbnails beside their names. Add future lenses under
+the camera they are used with, with a plain “Lenses for this camera” label.
+Do not imply that the Sony and Minolta lenses are interchangeable without an
+adapter. Accessories are listed separately without assuming which camera they
+are used on. Keep groups easy to scan on desktop and stack them on phones.
