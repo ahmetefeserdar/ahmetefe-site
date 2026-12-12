@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { CSSProperties, useCallback, useMemo, useState, useSyncExternalStore } from "react";
 
+import { digitalPhotos, photos, orderedPhotos, profileFrames, type Photo } from "../photos";
 import frameLoader from "../frame-loader";
 import SensorField from "./SensorField";
 import Navigation from "./Navigation";
@@ -16,91 +17,6 @@ import Journey from "./Journey";
 import quoteStyles from "./ProfileQuote.module.css";
 
 const Lightbox = dynamic(() => import("./Lightbox"), { ssr: false });
-
-export type Photo = {
-  id: number;
-  src: string;
-  fullSrc?: string;
-  alt: string;
-  width: number;
-  height: number;
-  aperture: string;
-  shutter: string;
-  iso: number;
-  focalLength: string;
-  captured: string;
-  camera: string;
-  location: string;
-};
-
-const photos: Photo[] = [
-  { id: 1, src: "/photography/01.webp", alt: "An autumn valley unfolding beneath the Jungfrau massif", width: 1650, height: 2200, aperture: "ƒ/2.2", shutter: "1/110", iso: 40, focalLength: "14mm", captured: "19 Oct 2025", camera: "iPhone 14 Pro Max", location: "Jungfrau, Switzerland" },
-  { id: 2, src: "/photography/02.webp", alt: "Golden larches scattered across an alpine slope", width: 1650, height: 2200, aperture: "ƒ/1.8", shutter: "1/480", iso: 80, focalLength: "24mm", captured: "19 Oct 2025", camera: "iPhone 14 Pro Max", location: "Jungfrau, Switzerland" },
-  { id: 3, src: "/photography/03.webp", alt: "Mountain meadows and a village seen from above", width: 2200, height: 1650, aperture: "ƒ/1.8", shutter: "1/560", iso: 80, focalLength: "24mm", captured: "19 Oct 2025", camera: "iPhone 14 Pro Max", location: "Jungfrau, Switzerland" },
-  { id: 4, src: "/photography/04.webp", alt: "A blue crevasse cutting through snow and ice", width: 1650, height: 2200, aperture: "ƒ/2.8", shutter: "1/3400", iso: 32, focalLength: "77mm", captured: "19 Oct 2025", camera: "iPhone 14 Pro Max", location: "Jungfrau, Switzerland" },
-  { id: 5, src: "/photography/05.webp", alt: "A bird crossing the high alpine sky", width: 1650, height: 2200, aperture: "ƒ/2.8", shutter: "1/1200", iso: 32, focalLength: "77mm", captured: "19 Oct 2025", camera: "iPhone 14 Pro Max", location: "Jungfrau, Switzerland" },
-  { id: 6, src: "/photography/06.webp", alt: "An alpine chough balanced on a cable", width: 1650, height: 2200, aperture: "ƒ/2.8", shutter: "1/1500", iso: 32, focalLength: "77mm", captured: "19 Oct 2025", camera: "iPhone 14 Pro Max", location: "Jungfrau, Switzerland" },
-  { id: 7, src: "/photography/07.webp", alt: "A black bird resting above the snow line", width: 1650, height: 2200, aperture: "ƒ/2.8", shutter: "1/1250", iso: 32, focalLength: "77mm", captured: "19 Oct 2025", camera: "iPhone 14 Pro Max", location: "Jungfrau, Switzerland" },
-  { id: 8, src: "/photography/08.webp", alt: "Glacial ice gathered between dark rock faces", width: 1650, height: 2200, aperture: "ƒ/2.8", shutter: "1/3400", iso: 32, focalLength: "77mm", captured: "19 Oct 2025", camera: "iPhone 14 Pro Max", location: "Jungfrau, Switzerland" },
-  { id: 9, src: "/photography/09.webp", alt: "Wind-shaped snow climbing toward distant peaks", width: 1650, height: 2200, aperture: "ƒ/2.8", shutter: "1/3500", iso: 25, focalLength: "77mm", captured: "19 Oct 2025", camera: "iPhone 14 Pro Max", location: "Jungfrau, Switzerland" },
-  { id: 10, src: "/photography/10.webp", alt: "A mountain hut set against a wall of ice", width: 1650, height: 2200, aperture: "ƒ/2.8", shutter: "1/1800", iso: 32, focalLength: "77mm", captured: "19 Oct 2025", camera: "iPhone 14 Pro Max", location: "Jungfrau, Switzerland" },
-  { id: 11, src: "/photography/11.webp", alt: "A jagged summit beneath fast-moving cloud", width: 1704, height: 2200, aperture: "ƒ/2.2", shutter: "1/8400", iso: 40, focalLength: "14mm", captured: "19 Oct 2025", camera: "iPhone 14 Pro Max", location: "Jungfrau, Switzerland" },
-  { id: 12, src: "/photography/12.webp", alt: "The Sphinx observatory isolated on a snowy ridge", width: 1650, height: 2200, aperture: "ƒ/2.8", shutter: "1/3000", iso: 32, focalLength: "77mm", captured: "19 Oct 2025", camera: "iPhone 14 Pro Max", location: "Jungfrau, Switzerland" },
-  { id: 13, src: "/photography/13.webp", alt: "Grindelwald gathered below a steep rock face", width: 1650, height: 2200, aperture: "ƒ/2.8", shutter: "1/240", iso: 32, focalLength: "77mm", captured: "19 Oct 2025", camera: "iPhone 14 Pro Max", location: "Jungfrau, Switzerland" },
-  { id: 14, src: "/photography/14.webp", alt: "Red geraniums catching late-afternoon light", width: 1650, height: 2200, aperture: "ƒ/1.8", shutter: "1/3700", iso: 64, focalLength: "24mm", captured: "20 Sep 2025", camera: "iPhone 14 Pro Max", location: "Stein am Rhein, Switzerland" },
-  { id: 15, src: "/photography/15.webp", alt: "A yellow vintage Mercedes parked beside flowers", width: 1650, height: 2200, aperture: "ƒ/1.8", shutter: "1/2500", iso: 64, focalLength: "24mm", captured: "20 Sep 2025", camera: "iPhone 14 Pro Max", location: "Stein am Rhein, Switzerland" },
-  { id: 16, src: "/photography/16.webp", alt: "A white facade framed by a dense green canopy", width: 1650, height: 2200, aperture: "ƒ/2.8", shutter: "1/100", iso: 80, focalLength: "77mm", captured: "22 May 2025", camera: "iPhone 14 Pro Max", location: "Zug, Switzerland" },
-  { id: 17, src: "/photography/17.webp", alt: "Colorful old houses lining the edge of a lawn", width: 2200, height: 1650, aperture: "ƒ/2.8", shutter: "1/100", iso: 32, focalLength: "77mm", captured: "22 May 2025", camera: "iPhone 14 Pro Max", location: "Zug, Switzerland" },
-  { id: 18, src: "/photography/18.webp", alt: "A pale blue sports car in profile", width: 2200, height: 2200, aperture: "ƒ/1.8", shutter: "1/1250", iso: 64, focalLength: "24mm", captured: "22 May 2025", camera: "iPhone 14 Pro Max", location: "Zug, Switzerland" },
-  { id: 19, src: "/photography/19.webp", alt: "A purple allium aligned with an approaching bus", width: 1650, height: 2200, aperture: "ƒ/1.8", shutter: "1/125", iso: 64, focalLength: "24mm", captured: "22 May 2025", camera: "iPhone 14 Pro Max", location: "Zug, Switzerland" },
-  { id: 20, src: "/photography/20.webp", alt: "A corner house slowly overtaken by green vines", width: 1650, height: 2200, aperture: "ƒ/2.8", shutter: "1/100", iso: 125, focalLength: "77mm", captured: "22 May 2025", camera: "iPhone 14 Pro Max", location: "Zug, Switzerland" },
-  { id: 21, src: "/photography/21.webp", alt: "An SBB station sign seen through leaves", width: 1650, height: 2200, aperture: "ƒ/2.8", shutter: "1/100", iso: 80, focalLength: "77mm", captured: "22 May 2025", camera: "iPhone 14 Pro Max", location: "Zug, Switzerland" },
-  { id: 22, src: "/photography/22.webp", alt: "Railway lettering layered behind green branches", width: 1650, height: 2200, aperture: "ƒ/2.8", shutter: "1/100", iso: 80, focalLength: "77mm", captured: "22 May 2025", camera: "iPhone 14 Pro Max", location: "Zug, Switzerland" },
-  { id: 23, src: "/photography/23.webp", alt: "The Bosphorus suspension bridge crossing a blue sky", width: 2200, height: 2200, aperture: "ƒ/2.8", shutter: "1/900", iso: 32, focalLength: "77mm", captured: "05 Jun 2025", camera: "iPhone 14 Pro Max", location: "Istanbul, Türkiye" },
-  { id: 24, src: "/photography/24.webp", alt: "Looking upward along a Bosphorus bridge tower", width: 1650, height: 2200, aperture: "ƒ/1.8", shutter: "1/3000", iso: 64, focalLength: "24mm", captured: "05 Jun 2025", camera: "iPhone 14 Pro Max", location: "Istanbul, Türkiye" },
-  { id: 25, src: "/photography/25.webp", alt: "A weathered stone figure beneath a pale winter sky", width: 1467, height: 2200, aperture: "ƒ/10", shutter: "1/20", iso: 1600, focalLength: "60mm", captured: "02 Dec 2025", camera: "Sony A7C", location: "Winterthur, Switzerland" },
-  { id: 26, src: "/photography/26.webp", alt: "A red train waiting beneath the station wires", width: 2200, height: 1467, aperture: "ƒ/10", shutter: "1/40", iso: 1600, focalLength: "60mm", captured: "02 Dec 2025", camera: "Sony A7C", location: "Winterthur, Switzerland" },
-  { id: 27, src: "/photography/27.webp", alt: "A rounded corner facade illuminated at dusk", width: 1467, height: 2200, aperture: "ƒ/10", shutter: "1/25", iso: 1600, focalLength: "42mm", captured: "02 Dec 2025", camera: "Sony A7C", location: "Winterthur, Switzerland" },
-  { id: 28, src: "/photography/28.webp", alt: "Red typography cutting across a modern facade", width: 2200, height: 1467, aperture: "ƒ/13", shutter: "1/13", iso: 640, focalLength: "60mm", captured: "02 Dec 2025", camera: "Sony A7C", location: "Winterthur, Switzerland" },
-  { id: 29, src: "/photography/29.webp", alt: "A Santa figure above a Christmas-market stall", width: 1467, height: 2200, aperture: "ƒ/5.6", shutter: "1/60", iso: 800, focalLength: "60mm", captured: "02 Dec 2025", camera: "Sony A7C", location: "Winterthur, Switzerland" },
-  { id: 30, src: "/photography/30.webp", alt: "A miniature sleigh surrounded by market lights", width: 1467, height: 2200, aperture: "ƒ/5.6", shutter: "1/60", iso: 2500, focalLength: "60mm", captured: "02 Dec 2025", camera: "Sony A7C", location: "Winterthur, Switzerland" },
-  { id: 31, src: "/photography/31.webp", alt: "A glass ornament reflecting the Christmas market", width: 1467, height: 2200, aperture: "ƒ/5", shutter: "1/40", iso: 1600, focalLength: "35mm", captured: "02 Dec 2025", camera: "Sony A7C", location: "Winterthur, Switzerland" },
-  { id: 32, src: "/photography/32.webp", alt: "Stained-glass lamps glowing above a market stall", width: 1467, height: 2200, aperture: "ƒ/6.3", shutter: "1/25", iso: 250, focalLength: "35mm", captured: "02 Dec 2025", camera: "Sony A7C", location: "Winterthur, Switzerland" },
-  { id: 33, src: "/photography/33.webp", alt: "A painted carousel roof against the blue hour", width: 1467, height: 2200, aperture: "ƒ/7.1", shutter: "1/40", iso: 640, focalLength: "59mm", captured: "02 Dec 2025", camera: "Sony A7C", location: "Winterthur, Switzerland" },
-  { id: 34, src: "/photography/34.webp", alt: "A wooden market roof crowned with a bright star", width: 1467, height: 2200, aperture: "ƒ/5", shutter: "1/40", iso: 320, focalLength: "36mm", captured: "02 Dec 2025", camera: "Sony A7C", location: "Winterthur, Switzerland" },
-  { id: 35, src: "/photography/35.webp", alt: "A town clock threaded between hanging stars", width: 1479, height: 2200, aperture: "ƒ/5.6", shutter: "1/60", iso: 1600, focalLength: "60mm", captured: "02 Dec 2025", camera: "Sony A7C", location: "Winterthur, Switzerland" },
-  { id: 36, src: "/photography/36.webp", alt: "A confectioner clock beneath a deep blue sky", width: 1481, height: 2200, aperture: "ƒ/5.6", shutter: "1/60", iso: 1600, focalLength: "60mm", captured: "02 Dec 2025", camera: "Sony A7C", location: "Winterthur, Switzerland" },
-  { id: 37, src: "/photography/37.webp", alt: "A blue elephant decoration inside a narrow passage", width: 1467, height: 2200, aperture: "ƒ/5.6", shutter: "1/60", iso: 5000, focalLength: "60mm", captured: "02 Dec 2025", camera: "Sony A7C", location: "Winterthur, Switzerland" },
-  { id: 38, src: "/photography/38.webp", alt: "Narrow facades leaning into a cobalt sky", width: 2200, height: 1467, aperture: "ƒ/4", shutter: "1/30", iso: 1250, focalLength: "28mm", captured: "02 Dec 2025", camera: "Sony A7C", location: "Winterthur, Switzerland" },
-  { id: 39, src: "/photography/39.webp", alt: "Star-shaped lights dissolving into soft bokeh", width: 1467, height: 2200, aperture: "ƒ/5.6", shutter: "1/60", iso: 1600, focalLength: "60mm", captured: "02 Dec 2025", camera: "Sony A7C", location: "Winterthur, Switzerland" },
-  { id: 40, src: "/photography/40.webp", alt: "A station clock and star against the winter sky", width: 1467, height: 2200, aperture: "ƒ/5.6", shutter: "1/60", iso: 4000, focalLength: "60mm", captured: "02 Dec 2025", camera: "Sony A7C", location: "Winterthur, Switzerland" },
-  { id: 41, src: "/photography/41.webp", alt: "Zürich spread beneath a low silver sky", width: 2200, height: 1467, aperture: "ƒ/5.6", shutter: "1/80", iso: 100, focalLength: "60mm", captured: "04 Dec 2025", camera: "Sony A7C", location: "Zürich, Switzerland" },
-  { id: 42, src: "/photography/42.webp", alt: "Church spires layered between autumn branches", width: 1467, height: 2200, aperture: "ƒ/5.6", shutter: "1/160", iso: 100, focalLength: "60mm", captured: "04 Dec 2025", camera: "Sony A7C", location: "Zürich, Switzerland" },
-  { id: 43, src: "/photography/43.webp", alt: "A turquoise church spire above the rooftops", width: 1467, height: 2200, aperture: "ƒ/5.6", shutter: "1/200", iso: 100, focalLength: "60mm", captured: "04 Dec 2025", camera: "Sony A7C", location: "Zürich, Switzerland" },
-  { id: 44, src: "/photography/44.webp", alt: "The Predigerkirche spire framed by bare trees", width: 1467, height: 2200, aperture: "ƒ/5.6", shutter: "1/60", iso: 125, focalLength: "60mm", captured: "04 Dec 2025", camera: "Sony A7C", location: "Zürich, Switzerland" },
-  { id: 45, src: "/photography/45.webp", alt: "A minaret drawn sharply against a cloudless sky", width: 1650, height: 2200, aperture: "ƒ/2.8", shutter: "1/1000", iso: 32, focalLength: "77mm", captured: "28 May 2025", camera: "iPhone 14 Pro Max", location: "Çamlıca, Istanbul" },
-  { id: 46, src: "/photography/46.webp", alt: "Blue and gold geometry inside the mosque dome", width: 2200, height: 2200, aperture: "ƒ/1.8", shutter: "1/530", iso: 80, focalLength: "24mm", captured: "28 May 2025", camera: "iPhone 14 Pro Max", location: "Çamlıca, Istanbul" },
-  { id: 47, src: "/photography/47.webp", alt: "The mosque courtyard opening beneath scattered cloud", width: 2200, height: 2200, aperture: "ƒ/2.2", shutter: "1/1800", iso: 40, focalLength: "14mm", captured: "28 May 2025", camera: "iPhone 14 Pro Max", location: "Çamlıca, Istanbul" },
-  { id: 48, src: "/photography/48.webp", alt: "Layered domes and stone lattice in afternoon light", width: 2200, height: 2200, aperture: "ƒ/1.8", shutter: "1/4200", iso: 64, focalLength: "24mm", captured: "28 May 2025", camera: "iPhone 14 Pro Max", location: "Çamlıca, Istanbul" },
-  { id: 49, src: "/photography/49.webp", alt: "A centered view of the grand Çamlıca dome", width: 1650, height: 2200, aperture: "ƒ/2.8", shutter: "1/850", iso: 32, focalLength: "77mm", captured: "28 May 2025", camera: "iPhone 14 Pro Max", location: "Çamlıca, Istanbul" },
-]
-  .filter((photo) => photo.id !== 22)
-  .map((photo, index) => ({
-    ...photo,
-    id: index + 1,
-    src: photo.src.replace("/photography/", "/frames/"),
-    fullSrc: `/frames/view/${String(photo.id).padStart(2, "0")}.webp`,
-  }));
-
-// Keep the same sequence when visitors expand the gallery or step through the viewer.
-const featuredFrames = [1, 12, 4, 17, 40, 22, 26, 35, 30, 43, 44, 48];
-const orderedPhotos = [
-  ...featuredFrames.map(id => photos[id - 1]),
-  ...photos.filter(photo => !featuredFrames.includes(photo.id)),
-];
-
-// Use the source filenames, since gallery display numbers can change.
-const profileFrames = ["01", "12", "27", "36", "44", "49"];
 
 function chooseProfilePhoto() {
   const candidates = photos.filter(photo =>
@@ -324,6 +240,7 @@ export default function Portfolio() {
     setTimeout(() => setEmailCopied(false), 2000);
   };
   const [gallery, setGallery] = useState<"editorial" | "contact-sheet">("editorial");
+  const [medium, setMedium] = useState("All");
   const [photoCollection, setPhotoCollection] = useState("All frames");
   const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
   const [showAllPhotos, setShowAllPhotos] = useState(false);
@@ -373,13 +290,16 @@ export default function Portfolio() {
   }, [hue, chroma, light, gamut, kelvin]);
 
   const visiblePhotos = useMemo(() => {
-    if (photoCollection === "All frames") return orderedPhotos;
-    return photos.filter(photo => {
+    const sequence = medium === "Digital" ? digitalPhotos
+      : medium === "All" && photoCollection === "All frames" ? orderedPhotos : photos;
+    return sequence.filter(photo => {
+      if (medium === "Film" && !photo.film) return false;
+      if (photoCollection === "All frames") return true;
       if (photoCollection === "The Alps") return photo.location.includes("Jungfrau");
       if (photoCollection === "Istanbul") return photo.location.includes("Istanbul");
       return !/Jungfrau|Istanbul/.test(photo.location);
     });
-  }, [photoCollection]);
+  }, [photoCollection, medium]);
   const displayedPhotos = showAllPhotos ? visiblePhotos : visiblePhotos.slice(0, 12);
   const navigatePhoto = useCallback((direction: number) => setSelectedPhoto(current => {
     const index = visiblePhotos.findIndex(photo => photo.id === current?.id);
@@ -420,6 +340,7 @@ export default function Portfolio() {
               <>
                 <button type="button" aria-label={`Enlarge photograph: ${profilePhoto.alt}`} onClick={() => {
                   setPhotoCollection("All frames");
+                  setMedium("All");
                   setSelectedPhoto(profilePhoto);
                 }}>
                   <Image src={profilePhoto.src} alt={profilePhoto.alt} width={profilePhoto.width} height={profilePhoto.height}
@@ -495,7 +416,7 @@ export default function Portfolio() {
             <div className="section-marker"><span>04</span><p>Photography</p></div>
             <div>
               <h2>Selected <em>photographs.</em></h2>
-              <p>From the Jungfrau region to the streets of Zürich and Istanbul. I took these with my Sony A7C and iPhone.</p>
+              <p>From the Jungfrau region to the streets of Zürich and Istanbul. I took these with my Sony A7C, iPhone and Minolta XD.</p>
             </div>
             <div className="photo-controls">
               <div className="view-toggle" role="group" aria-label="Gallery layout">
@@ -505,7 +426,33 @@ export default function Portfolio() {
             </div>
           </div>
 
-          <div className="gallery-toolbar"><div className="collection-filters" role="group" aria-label="Photo collection">{["All frames", "The Alps", "Swiss cities", "Istanbul"].map(collection => <button type="button" key={collection} aria-pressed={photoCollection === collection} onClick={() => { setPhotoCollection(collection); setShowAllPhotos(false); }}>{collection}</button>)}</div><p aria-live="polite">{String(visiblePhotos.length).padStart(2,"0")} photographs</p></div>
+          <div className="gallery-toolbar">
+            <div className="collection-filters" role="group" aria-label="Photo collection">
+              {["All frames", "The Alps", "Swiss cities", "Istanbul"].map(collection => (
+                <button type="button" key={collection} aria-pressed={photoCollection === collection}
+                  onClick={() => {
+                    setPhotoCollection(collection);
+                    if (medium === "Film" && (collection === "The Alps" || collection === "Istanbul")) setMedium("All");
+                    setShowAllPhotos(false);
+                  }}>{collection}</button>
+              ))}
+            </div>
+            <div className={galleryStyles.medium} role="group" aria-label="Photographic medium">
+              {["All", "Digital", "Film"].map(value => (
+                <button type="button" key={value} aria-pressed={medium === value}
+                  onClick={() => {
+                    setMedium(value);
+                    if (value === "Film" && photoCollection !== "Swiss cities") setPhotoCollection("All frames");
+                    setShowAllPhotos(false);
+                  }}>{value}</button>
+              ))}
+            </div>
+            <p aria-live="polite">{visiblePhotos.length} photographs</p>
+          </div>
+          {medium === "Film" && (
+            <p className={galleryStyles.roll}>I shot my first roll of film in Winterthur on 30 October 2026, from the afternoon light to the glow of the street lamps.</p>
+          )}
+
 
           {gallery === "editorial" ? (
             <div className={galleryStyles.gallery} id="portfolio">
@@ -525,7 +472,7 @@ export default function Portfolio() {
                 <span>{String(photo.id).padStart(2, "0")}</span>
                 <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="(max-width: 700px) 46vw, (max-width: 980px) 30vw, min(22vw, 330px)" loader={frameLoader} loading="lazy" draggable={false} />
                 <small className="photo-place">{photo.location}<span className="photo-date"> · {photo.captured}</span></small>
-                <small className="photo-exif"><b>{photo.focalLength}</b><b>{photo.aperture}</b><b>{photo.shutter}s</b><b>ISO {photo.iso}</b></small>
+                <small className="photo-exif"><b>{photo.focalLength}</b>{photo.film && <b>{photo.film.stock}</b>}{photo.aperture && <b>{photo.aperture}</b>}{photo.shutter && <b>{photo.shutter}s</b>}{photo.iso != null && <b>ISO {photo.iso}</b>}</small>
                 <small className="view-frame">View frame ↗</small>
               </button>
             ))}

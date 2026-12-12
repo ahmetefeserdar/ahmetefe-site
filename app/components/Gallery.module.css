@@ -34,3 +34,14 @@
   .print small { display: none; }
   .print em { font-size: 14px; }
 }
+
+.medium { display: flex; gap: 16px; margin-left: auto; }
+.medium button { font-size: 13px; color: var(--muted); cursor: pointer; padding-block: 10px; }
+.medium button:hover, .medium button[aria-pressed="true"] { color: var(--ink); }
+.medium button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--accent); }
+.roll { margin-top: 24px; max-width: 52ch; font: italic 20px/1.4 var(--serif); }
+@media (max-width: 940px) {
+  :global(.gallery-toolbar):has(.medium) { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  :global(.gallery-toolbar):has(.medium) > :first-child { grid-column: 1 / -1; }
+  .medium { margin-left: 0; }
+}

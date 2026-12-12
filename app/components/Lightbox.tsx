@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useLayoutEffect, useRef, useState, type PointerEvent, type KeyboardEvent } from "react";
-import type { Photo } from "./Portfolio";
+import type { Photo } from "../photos";
 import styles from "./Lightbox.module.css";
 
 type Props = {
@@ -146,11 +146,16 @@ export default function Lightbox({ photo, position, total, onClose, onNavigate }
           <h2>{photo.location}</h2>
           <p>{photo.alt}</p>
           <strong>{photo.camera}</strong>
+          {photo.lens && <p>{photo.lens}</p>}
           <dl>
+            {photo.film && <>
+              <div><dt>Film</dt><dd>{photo.film.stock}</dd></div>
+              <div><dt>Format</dt><dd>{photo.film.format}</dd></div>
+            </>}
             <div><dt>Focal length</dt><dd>{photo.focalLength}</dd></div>
-            <div><dt>Aperture</dt><dd>{photo.aperture}</dd></div>
-            <div><dt>Shutter</dt><dd>{photo.shutter}s</dd></div>
-            <div><dt>ISO</dt><dd>{photo.iso}</dd></div>
+            {photo.aperture != null && <div><dt>Aperture</dt><dd>{photo.aperture}</dd></div>}
+            {photo.shutter != null && <div><dt>Shutter</dt><dd>{photo.shutter}s</dd></div>}
+            {photo.iso != null && <div><dt>ISO</dt><dd>{photo.iso}</dd></div>}
           </dl>
         </div>
       </div>
