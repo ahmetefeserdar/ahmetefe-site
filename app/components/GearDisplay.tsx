@@ -3,6 +3,7 @@ import styles from "./GearDisplay.module.css";
 
 type Gear = {
   id: string;
+  iconRevision?: string;
   name: string;
   detail: string;
   width: number;
@@ -13,7 +14,7 @@ const systems = [
   {
     camera: { id: "camera", name: "Sony A7C", detail: "Digital · Silver · Sony E mount", width: 144, height: 52 },
     lenses: [
-      { id: "sony-2070g", name: "Sony FE 20–70mm F4 G", detail: "Main lens · Sony E mount", width: 144, height: 97 },
+      { id: "sony-2070g", iconRevision: "3c2b158", name: "Sony FE 20–70mm F4 G", detail: "Main lens · Sony E mount", width: 144, height: 97 },
       { id: "sony", name: "Sony FE 28–60mm", detail: "Zoom lens · Sony E mount", width: 144, height: 144 },
       { id: "viltrox", name: "Viltrox 40mm ƒ/2.5", detail: "Prime lens · Sony E mount", width: 132, height: 144 },
     ],
@@ -33,9 +34,10 @@ const straps: Gear[] = [
 ];
 
 function Thumbnail({ gear }: { gear: Gear }) {
+  const revision = gear.iconRevision ? "?rev=" + gear.iconRevision : "";
   return (
     <span className={styles.thumbnail}>
-      <Image src={`/gear/icons/${gear.id}.webp`} alt="" width={gear.width} height={gear.height} loading="lazy" unoptimized />
+      <Image src={`/gear/icons/${gear.id}.webp${revision}`} alt="" width={gear.width} height={gear.height} loading="lazy" unoptimized />
     </span>
   );
 }
