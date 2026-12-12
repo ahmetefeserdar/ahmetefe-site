@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { photos } from "../photos";
 import styles from "./GearDisplay.module.css";
 
 type Gear = {
@@ -42,13 +43,21 @@ function Thumbnail({ gear }: { gear: Gear }) {
   );
 }
 
+function GearLink({ gear }: { gear: Gear }) {
+  const name = gear.name.replace("ƒ", "f");
+  const frames = photos.filter(p => p.camera === name || p.lens === name);
+  if (!frames.length) return gear.name;
+  return <a className={styles.link} href={"#gear/" + encodeURIComponent(name)}
+    aria-label={`${gear.name}, view ${frames.length} photographs`}>{gear.name} <span aria-hidden="true">↗</span></a>;
+}
+
 function GearItem({ gear }: { gear: Gear }) {
   return (
     <li className={styles.item}>
       <Thumbnail gear={gear} />
       <div className={styles.text}>
         <p className={styles.name}>
-          {gear.name}
+          <GearLink gear={gear} />
           {gear.id === "sony-2070g" && <span className={styles.main}>Main lens</span>}
         </p>
         <p className={styles.detail}>{gear.detail}</p>
@@ -69,7 +78,7 @@ export default function GearDisplay() {
           <section key={camera.id} className={styles.system} aria-labelledby={`gear-${camera.id}`}>
             <header className={styles.camera}>
               <Thumbnail gear={camera} />
-              <div className={styles.text}><h4 id={`gear-${camera.id}`}>{camera.name}</h4><p className={styles.detail}>{camera.detail}</p></div>
+              <div className={styles.text}><h4 id={`gear-${camera.id}`}><GearLink gear={camera} /></h4><p className={styles.detail}>{camera.detail}</p></div>
             </header>
             <p className={`eyebrow ${styles.lensLabel}`}>{camera.name} {lenses.length === 1 ? "lens" : "lenses"}</p>
             <ul className={styles.items}>{lenses.map(lens => <GearItem key={lens.id} gear={lens} />)}</ul>

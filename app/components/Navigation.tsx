@@ -96,6 +96,9 @@ export default function Navigation({ children }: { children: ReactNode }) {
                 </button>
                 <div id="photo-links" className={styles.shortcuts} data-open={open === "photos"}>
                   <a href="#portfolio" aria-current={active === "portfolio" ? "location" : undefined} onClick={() => setOpen(null)}>Portfolio</a>
+                  <a href="#collections" onClick={() => setOpen(null)}>Collections</a>
+                  <a href="#film" onClick={() => setOpen(null)}>Film journal</a>
+                  <a href="#map" onClick={() => setOpen(null)}>Photo map</a>
                   <a href="#gear" aria-current={active === "gear" ? "location" : undefined} onClick={() => setOpen(null)}>Gear</a>
                 </div>
               </>}

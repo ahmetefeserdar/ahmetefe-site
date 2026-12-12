@@ -2,14 +2,15 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { CSSProperties, useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { CSSProperties, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-import { digitalPhotos, photos, orderedPhotos, profileFrames, type Photo } from "../photos";
+import { photos, orderedPhotos, profileFrames, type Photo } from "../photos";
 import frameLoader from "../frame-loader";
 import SensorField from "./SensorField";
 import Navigation from "./Navigation";
 import MergeEnergy from "./MergeEnergy";
-import galleryStyles from "./Gallery.module.css";
+import { frameKey, go, useArchive } from "./archiveLinks";
+import Gallery from "./Gallery";
 import contact from "./Contact.module.css";
 import GearDisplay from "./GearDisplay";
 import LensesProject from "./LensesProject";
@@ -18,7 +19,7 @@ import quoteStyles from "./ProfileQuote.module.css";
 
 const Lightbox = dynamic(() => import("./Lightbox"), { ssr: false });
 
-function chooseProfilePhoto() {
+function chooseProfilePhoto(current?: Photo) {
   const candidates = photos.filter(photo =>
     profileFrames.some(frame => photo.src === `/frames/${frame}.webp`)
   );
@@ -29,7 +30,7 @@ function chooseProfilePhoto() {
   } catch {
     // Random selection still works with storage disabled.
   }
-  const pool = candidates.filter(photo => photo.src !== previous);
+  const pool = candidates.filter(photo => photo.src !== (current?.src ?? previous));
   const choice = pool[Math.floor(Math.random() * pool.length)] ?? candidates[0] ?? photos[0];
   try {
     localStorage.setItem(key, choice.src);
@@ -200,7 +201,9 @@ const readDarkTheme = () => document.documentElement.dataset.theme === "dark";
 const serverDarkTheme = () => false;
 
 export default function Portfolio() {
-  const profilePhoto = useSyncExternalStore(subscribeToVisit, readVisitPhoto, serverPhoto);
+  const initialPhoto = useSyncExternalStore(subscribeToVisit, readVisitPhoto, serverPhoto);
+  const [shuffled, setShuffled] = useState<Photo | null>(null);
+  const profilePhoto = shuffled ?? initialPhoto;
   const isDark = useSyncExternalStore(subscribeToTheme, readDarkTheme, serverDarkTheme);
   // The blocking script in the layout stamps data-theme before the first paint,
   // so the button reads the document instead of holding its own copy of the
@@ -239,12 +242,43 @@ export default function Portfolio() {
     setEmailCopied(true);
     setTimeout(() => setEmailCopied(false), 2000);
   };
-  const [gallery, setGallery] = useState<"editorial" | "contact-sheet">("editorial");
-  const [medium, setMedium] = useState("All");
-  const [photoCollection, setPhotoCollection] = useState("All frames");
-  const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
-  const [showAllPhotos, setShowAllPhotos] = useState(false);
-  const closeLightbox = useCallback(() => setSelectedPhoto(null), []);
+  const { path, photo: selectedPhoto, shoot } = useArchive();
+  const viewing = Boolean(selectedPhoto);
+  const wasViewing = useRef(false);
+  const [context, setContext] = useState<{ path: string; frames: Photo[] } | null>(null);
+  const gearFrames = path.startsWith("gear/") ? orderedPhotos.filter(p =>
+    [p.camera, p.lens].some(name => name && "gear/" + encodeURIComponent(name) === path)) : null;
+  const candidates = context?.path === path ? context.frames : shoot?.frames ?? gearFrames ?? orderedPhotos;
+  const visiblePhotos = selectedPhoto && !candidates.includes(selectedPhoto) ? orderedPhotos : candidates;
+
+  useEffect(() => {
+    const returning = wasViewing.current;
+    wasViewing.current = viewing;
+    if (viewing || returning) return;
+    if (path === "collections" || path === "film" || path.startsWith("roll/") || path === "map" || path.startsWith("gear/") || shoot) {
+      document.getElementById("portfolio")?.scrollIntoView({ behavior: "instant" });
+    }
+  }, [path, shoot, viewing]);
+
+  function openPhoto(photo: Photo, frames: Photo[], base = "portfolio") {
+    setContext({ path: base, frames });
+    go(base + "/photo/" + frameKey(photo), false, true);
+  }
+
+  function closeLightbox() {
+    if (history.state?.openedHere) history.back();
+    else {
+      go(path, true);
+      document.getElementById(path === "profile" ? "profile" : "portfolio")?.scrollIntoView({ behavior: "instant" });
+    }
+  }
+
+  function navigatePhoto(direction: number) {
+    if (!selectedPhoto) return;
+    const index = visiblePhotos.indexOf(selectedPhoto);
+    const next = visiblePhotos[(index + direction + visiblePhotos.length) % visiblePhotos.length];
+    go(path + "/photo/" + frameKey(next), true, Boolean(history.state?.openedHere));
+  }
   const theme = useMemo(() => {
     const paperLight = Math.round(88 + (light - 42) * 0.27);
     const imageSaturation = (0.25 + chroma / 100 * (gamut === "P3" ? 1.25 : 0.72)).toFixed(2);
@@ -289,22 +323,7 @@ export default function Portfolio() {
     } as CSSProperties;
   }, [hue, chroma, light, gamut, kelvin]);
 
-  const visiblePhotos = useMemo(() => {
-    const sequence = medium === "Digital" ? digitalPhotos
-      : medium === "All" && photoCollection === "All frames" ? orderedPhotos : photos;
-    return sequence.filter(photo => {
-      if (medium === "Film" && !photo.film) return false;
-      if (photoCollection === "All frames") return true;
-      if (photoCollection === "The Alps") return photo.location.includes("Jungfrau");
-      if (photoCollection === "Istanbul") return photo.location.includes("Istanbul");
-      return !/Jungfrau|Istanbul/.test(photo.location);
-    });
-  }, [photoCollection, medium]);
-  const displayedPhotos = showAllPhotos ? visiblePhotos : visiblePhotos.slice(0, 12);
-  const navigatePhoto = useCallback((direction: number) => setSelectedPhoto(current => {
-    const index = visiblePhotos.findIndex(photo => photo.id === current?.id);
-    return visiblePhotos[(index + direction + visiblePhotos.length) % visiblePhotos.length];
-  }), [visiblePhotos]);
+
 
   return (
     <div className={`site-shell gamut-${gamut.toLowerCase()}`} style={theme}>
@@ -339,16 +358,20 @@ export default function Portfolio() {
             {profilePhoto ? (
               <>
                 <button type="button" aria-label={`Enlarge photograph: ${profilePhoto.alt}`} onClick={() => {
-                  setPhotoCollection("All frames");
-                  setMedium("All");
-                  setSelectedPhoto(profilePhoto);
+                  openPhoto(profilePhoto, orderedPhotos, "profile");
                 }}>
                   <Image src={profilePhoto.src} alt={profilePhoto.alt} width={profilePhoto.width} height={profilePhoto.height}
                     loader={frameLoader} sizes="(max-width: 760px) 92vw, min(40vw, 580px)" loading="eager" fetchPriority="high" />
                 </button>
-                <figcaption>
+                <figcaption aria-live="polite">
                   <span>{profilePhoto.location}</span>
                   <span>{profilePhoto.captured} · {profilePhoto.camera}</span>
+                  <button type="button" className={quoteStyles.shuffle} aria-label="Shuffle profile photograph"
+                    title="Show another photograph" onClick={() => setShuffled(chooseProfilePhoto(profilePhoto))}>
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-4m4-5c1-2 2-3 4-3h3m-3-3 3 3-3 3" />
+                    </svg>
+                  </button>
                 </figcaption>
               </>
             ) : <div className={quoteStyles.placeholder} aria-hidden="true" />}
@@ -415,70 +438,11 @@ export default function Portfolio() {
           <div className="photography-head">
             <div className="section-marker"><span>04</span><p>Photography</p></div>
             <div>
-              <h2>Selected <em>photographs.</em></h2>
+              <h2>My <em>photographs.</em></h2>
               <p>From the Jungfrau region to the streets of Zürich and Istanbul. I took these with my Sony A7C, iPhone and Minolta XD.</p>
             </div>
-            <div className="photo-controls">
-              <div className="view-toggle" role="group" aria-label="Gallery layout">
-                <button type="button" className={gallery === "editorial" ? "active" : ""} onClick={() => setGallery("editorial")} aria-pressed={gallery === "editorial"}>Gallery</button>
-                <button type="button" className={gallery === "contact-sheet" ? "active" : ""} onClick={() => setGallery("contact-sheet")} aria-pressed={gallery === "contact-sheet"}>Contact sheet</button>
-              </div>
-            </div>
           </div>
-
-          <div className="gallery-toolbar">
-            <div className="collection-filters" role="group" aria-label="Photo collection">
-              {["All frames", "The Alps", "Swiss cities", "Istanbul"].map(collection => (
-                <button type="button" key={collection} aria-pressed={photoCollection === collection}
-                  onClick={() => {
-                    setPhotoCollection(collection);
-                    if (medium === "Film" && (collection === "The Alps" || collection === "Istanbul")) setMedium("All");
-                    setShowAllPhotos(false);
-                  }}>{collection}</button>
-              ))}
-            </div>
-            <div className={galleryStyles.medium} role="group" aria-label="Photographic medium">
-              {["All", "Digital", "Film"].map(value => (
-                <button type="button" key={value} aria-pressed={medium === value}
-                  onClick={() => {
-                    setMedium(value);
-                    if (value === "Film" && photoCollection !== "Swiss cities") setPhotoCollection("All frames");
-                    setShowAllPhotos(false);
-                  }}>{value}</button>
-              ))}
-            </div>
-            <p aria-live="polite">{visiblePhotos.length} photographs</p>
-          </div>
-          {medium === "Film" && (
-            <p className={galleryStyles.roll}>I shot my first roll of film in Winterthur on 30 October 2026, from the afternoon light to the glow of the street lamps.</p>
-          )}
-
-
-          {gallery === "editorial" ? (
-            <div className={galleryStyles.gallery} id="portfolio">
-              {displayedPhotos.map(photo => (
-                <button type="button" className={galleryStyles.print} style={{ "--ratio": photo.width / photo.height } as CSSProperties} key={photo.id} onClick={() => setSelectedPhoto(photo)}
-                  aria-label={`Open frame ${photo.id}: ${photo.alt}`}>
-                  <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height}
-                    sizes="(max-width: 850px) 46vw, min(28vw, 406px)" loader={frameLoader} loading="lazy" draggable={false} />
-                  <span><em>{photo.location}</em><small>{photo.captured}</small></span>
-                </button>
-              ))}
-            </div>
-          ) : (
-          <div className="photo-grid contact-sheet" id="portfolio">
-            {displayedPhotos.map((photo) => (
-              <button className="photo-card" type="button" key={photo.id} onClick={() => setSelectedPhoto(photo)} aria-label={`Open frame ${photo.id}: ${photo.alt}`}>
-                <span>{String(photo.id).padStart(2, "0")}</span>
-                <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="(max-width: 700px) 46vw, (max-width: 980px) 30vw, min(22vw, 330px)" loader={frameLoader} loading="lazy" draggable={false} />
-                <small className="photo-place">{photo.location}<span className="photo-date"> · {photo.captured}</span></small>
-                <small className="photo-exif"><b>{photo.focalLength}</b>{photo.film && <b>{photo.film.stock}</b>}{photo.aperture && <b>{photo.aperture}</b>}{photo.shutter && <b>{photo.shutter}s</b>}{photo.iso != null && <b>ISO {photo.iso}</b>}</small>
-                <small className="view-frame">View frame ↗</small>
-              </button>
-            ))}
-          </div>
-          )}
-          {visiblePhotos.length > 12 && <div className="gallery-expansion"><p>{displayedPhotos.length} of {visiblePhotos.length} photographs</p><button type="button" aria-expanded={showAllPhotos} onClick={() => { setShowAllPhotos(!showAllPhotos); if(showAllPhotos) document.getElementById("photography")?.scrollIntoView({behavior:"instant"}); }}>{showAllPhotos ? "Back to selected frames" : `Show all ${visiblePhotos.length} photographs`}</button></div>}
+          <Gallery onOpen={openPhoto} />
           <GearDisplay />
 
 

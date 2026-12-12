@@ -104,3 +104,17 @@
   .reflection { margin: 0; }
   .palette { width: 28px; }
 }
+
+.print figcaption { position: relative; padding-right: 44px; }
+.print .shuffle {
+  position: absolute;
+  right: -8px;
+  top: -11px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  color: var(--muted);
+}
+.shuffle:hover, .shuffle:focus-visible { color: var(--accent-text); }

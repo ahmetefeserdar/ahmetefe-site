@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useLayoutEffect, useRef, useState, type PointerEvent, type KeyboardEvent } from "react";
 import type { Photo } from "../photos";
+import FilmStock from "./FilmStock";
+import CopyLink from "./CopyLink";
 import styles from "./Lightbox.module.css";
 
 type Props = {
@@ -19,9 +21,26 @@ const origin = { x: 0, y: 0 };
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const midpoint = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
+function animateFrame(image: HTMLImageElement | null | undefined, source: DOMRect | null, closing = false) {
+  if (!source || !image || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const end = image.getBoundingClientRect();
+  if (!end.width || !end.height) return;
+  const dx = source.x + source.width / 2 - end.x - end.width / 2;
+  const dy = source.y + source.height / 2 - end.y - end.height / 2;
+  image.animate([
+    { translate: `${dx}px ${dy}px`, scale: Math.max(source.width / end.width, source.height / end.height) },
+    { translate: "0 0", scale: 1 }
+  ], {
+    duration: closing ? 200 : 270,
+    direction: closing ? "reverse" : "normal",
+    easing: "cubic-bezier(.2,.75,.3,1)",
+  });
+}
+
 export default function Lightbox({ photo, position, total, onClose, onNavigate }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const source = useRef<DOMRect | null>(null);
   const pointers = useRef(new Map<number, Point>());
   const swipe = useRef<Point | null>(null);
   const [details, setDetails] = useState(true);
@@ -30,9 +49,11 @@ export default function Lightbox({ photo, position, total, onClose, onNavigate }
   useLayoutEffect(() => {
     const trigger = document.activeElement;
     const modal = dialog.current!;
+    source.current = trigger?.closest("button")?.querySelector("img")?.getBoundingClientRect() ?? null;
     const previous = document.body.style.overflow;
     modal.showModal();
     document.body.style.overflow = "hidden";
+    animateFrame(stage.current?.querySelector("img"), source.current);
     const observer = new ResizeObserver(() => setView(fit));
     observer.observe(stage.current!);
     return () => {
@@ -42,6 +63,15 @@ export default function Lightbox({ photo, position, total, onClose, onNavigate }
       if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
     };
   }, []);
+
+  function close() {
+    const modal = dialog.current;
+    if (!modal || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return onClose();
+    if (modal.dataset.closing) return;
+    modal.dataset.closing = "true";
+    if (view.scale === 1) animateFrame(stage.current?.querySelector("img"), source.current, true);
+    modal.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }).onfinish = onClose;
+  }
 
   function navigate(direction: number) {
     pointers.current.clear();
@@ -118,7 +148,7 @@ export default function Lightbox({ photo, position, total, onClose, onNavigate }
   }
 
   return (
-    <dialog ref={dialog} className={styles.viewer} aria-label="Photo viewer" onCancel={event => { event.preventDefault(); onClose(); }} onKeyDown={keyboard}>
+    <dialog ref={dialog} className={styles.viewer} aria-label="Photo viewer" onCancel={event => { event.preventDefault(); close(); }} onKeyDown={keyboard}>
       <div className={styles.bar}>
         <div>
           <button onClick={() => navigate(-1)} aria-label="Previous photograph" aria-keyshortcuts="ArrowLeft">←</button>
@@ -128,7 +158,7 @@ export default function Lightbox({ photo, position, total, onClose, onNavigate }
         <div>
           <button className={styles.toggle} aria-controls="photo-details" aria-expanded={details} aria-keyshortcuts="I"
             onClick={() => setDetails(!details)}>{details ? "Hide details" : "Show details"}</button>
-          <button aria-label="Close photograph" onClick={onClose}>×</button>
+          <button aria-label="Close photograph" onClick={close}>×</button>
         </div>
       </div>
       <div className={styles.content}>
@@ -145,6 +175,7 @@ export default function Lightbox({ photo, position, total, onClose, onNavigate }
           <small>{photo.captured}</small>
           <h2>{photo.location}</h2>
           <p>{photo.alt}</p>
+          {photo.film && <FilmStock stock={photo.film.stock} />}
           <strong>{photo.camera}</strong>
           {photo.lens && <p>{photo.lens}</p>}
           <dl>
@@ -160,7 +191,7 @@ export default function Lightbox({ photo, position, total, onClose, onNavigate }
         </div>
       </div>
       <div className={styles.bar}>
-        <small>© Ahmet Efe Serdar</small>
+        <div><small className={styles.credit}>© Ahmet Efe Serdar</small><CopyLink key={photo.src} className={styles.toggle} /></div>
         <div>
           <button aria-label="Zoom out" onClick={() => transform(1 / 1.5)} disabled={view.scale === 1}>−</button>
           <button className={styles.reset} aria-label="Reset zoom" onClick={() => setView(fit)}>{Math.round(view.scale * 100)}%</button>

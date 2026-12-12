@@ -83,3 +83,17 @@
 @keyframes reveal { from { opacity: 0; } }
 .details strong + p { margin: -5px 0 12px; }
 .details dl:has(> :nth-child(3):last-child) { grid-template-columns: 2fr 1fr; }
+
+.details img { float: right; width: 65px; height: auto; margin: 18px 0 10px 10px; }
+.details dl { clear: both; }
+.credit { margin-right: 20px; }
+@media (max-width: 760px) {
+  .credit { display: none; }
+  .details img { width: 46px; margin-top: 5px; }
+  .details strong + p { margin: 0 0 7px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .viewer[open] { animation: reveal 175ms ease-out; }
+  .frame img[data-loaded] { animation: settle 220ms ease-out; }
+}
+@keyframes settle { from { opacity: 0; scale: .975; } }
