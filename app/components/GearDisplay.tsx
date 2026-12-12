@@ -13,6 +13,7 @@ const systems = [
   {
     camera: { id: "camera", name: "Sony A7C", detail: "Digital · Silver · Sony E mount", width: 144, height: 52 },
     lenses: [
+      { id: "sony-2070g", name: "Sony FE 20–70mm F4 G", detail: "Main lens · Sony E mount", width: 144, height: 97 },
       { id: "sony", name: "Sony FE 28–60mm", detail: "Zoom lens · Sony E mount", width: 144, height: 144 },
       { id: "viltrox", name: "Viltrox 40mm ƒ/2.5", detail: "Prime lens · Sony E mount", width: 132, height: 144 },
     ],

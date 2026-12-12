@@ -31,6 +31,7 @@ KIT = {
 
 # These appear only as compact thumbnails, without a physical-scale display.
 ICON_ONLY = {
+    "sony-2070g": "sony-2070g.jpg",
     "minolta-xd": "minolta-xd.jpg",
     "minolta-md50": "minolta-md50.jpg",
     "shoulder-strap": "shoulder-strap.jpg",

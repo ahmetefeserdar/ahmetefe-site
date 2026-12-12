@@ -5,7 +5,7 @@ import { CSSProperties, useCallback, useEffect, useMemo, useRef, useState, useSy
 
 import frameLoader from "../frame-loader";
 import SensorField from "./SensorField";
-import CityPreview from "./CityPreview";
+import Navigation from "./Navigation";
 import MergeEnergy from "./MergeEnergy";
 import GearDisplay from "./GearDisplay";
 import LensesProject from "./LensesProject";
@@ -372,51 +372,8 @@ export default function Portfolio() {
   const [gallery, setGallery] = useState<"editorial" | "contact-sheet">("editorial");
   const [photoCollection, setPhotoCollection] = useState("All frames");
   const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
-  const [activeSection, setActiveSection] = useState("profile");
-  const [activeSub, setActiveSub] = useState("portfolio");
-  const navRef = useRef<HTMLElement>(null);
-  const [marker, setMarker] = useState<{ left: number; top: number; width: number } | null>(null);
   const [showAllPhotos, setShowAllPhotos] = useState(false);
   const closeLightbox = useCallback(() => setSelectedPhoto(null), []);
-  useEffect(() => {
-    const sections = Array.from(document.querySelectorAll<HTMLElement>("main > section[id]"));
-    const subsections = Array.from(document.querySelectorAll<HTMLElement>("#portfolio, #gear"));
-    let frame = 0;
-    const update = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const offset = (document.querySelector(".topbar")?.getBoundingClientRect().height ?? 72) + 70;
-        const passed = (element: HTMLElement) => element.getBoundingClientRect().top <= offset;
-        // The final section never reaches the detection line, so the end of the
-        // page counts as arriving at it.
-        const grounded = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-        setActiveSection((grounded ? sections.at(-1) : sections.filter(passed).at(-1))?.id ?? "profile");
-        setActiveSub(subsections.filter(passed).at(-1)?.id ?? "portfolio");
-      });
-    };
-    update(); window.addEventListener("scroll", update, {passive:true});
-    return () => { window.removeEventListener("scroll", update); cancelAnimationFrame(frame); };
-  }, []);
-
-  // One indicator slides between the primary links rather than separate
-  // dots blinking on and off, so the header reads as a single moving mark.
-  useEffect(() => {
-    const nav = navRef.current;
-    const current = nav?.querySelector<HTMLElement>("[data-primary][aria-current]");
-    if (!nav || !current) { setMarker(null); return; }
-    const measure = () => {
-      const link = current.getBoundingClientRect();
-      const frame = nav.getBoundingClientRect();
-      setMarker({ left: link.left - frame.left + nav.scrollLeft, top: link.bottom - frame.top, width: link.width });
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    const fonts = document.fonts;
-    fonts?.ready.then(measure).catch(() => {});
-    return () => window.removeEventListener("resize", measure);
-  }, [activeSection]);
-
   const theme = useMemo(() => {
     const paperLight = Math.round(88 + (light - 42) * 0.27);
     const imageSaturation = (0.25 + chroma / 100 * (gamut === "P3" ? 1.25 : 0.72)).toFixed(2);
@@ -479,65 +436,23 @@ export default function Portfolio() {
   return (
     <div className={`site-shell gamut-${gamut.toLowerCase()}`} style={theme}>
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <header className="topbar">
-        <a className="wordmark" href="#profile" aria-label="Ahmet Efe Serdar, home">
-          <Image className="wordmark-mark" src="/brand-mark.webp" alt="" width={76} height={43} loading="eager" unoptimized aria-hidden="true" />
-          <span className="wordmark-name"><b>Ahmet Efe</b> <em>Serdar</em></span>
-        </a>
-        <nav aria-label="Primary navigation" ref={navRef}>
-          {marker && <span className="nav-marker" aria-hidden="true" style={{ "--marker-left": `${marker.left}px`, "--marker-top": `${marker.top}px`, "--marker-width": `${marker.width}px` } as CSSProperties} />}
-          {[["profile", "Profile"], ["journey", "Journey"], ["thesis", "Thesis"], ["lenses-fyi", "Side project"]].map(([id, label]) =>
-            <a key={id} href={`#${id}`} data-primary aria-current={activeSection === id ? "location" : undefined}>{label}</a>)}
-          <div className="nav-group">
-            <a href="#photography" data-primary aria-current={activeSection === "photography" ? "location" : undefined}>Photography</a>
-            <div className="nav-submenu">
-              <a href="#portfolio" aria-current={activeSection === "photography" && activeSub === "portfolio" ? "location" : undefined}>Portfolio</a>
-              <a href="#gear" aria-current={activeSection === "photography" && activeSub === "gear" ? "location" : undefined}>Gear</a>
-            </div>
-          </div>
-          <a href="#contact" data-primary aria-current={activeSection === "contact" ? "location" : undefined}>Contact</a>
-        </nav>
-        <div className="header-contacts">
-            <ColorLab
-              hue={hue}
-              chroma={chroma}
-              light={light}
-              kelvin={kelvin}
-              setHue={setHue}
-              setChroma={setChroma}
-              setLight={setLight}
-              setGamut={setGamut}
-              setKelvin={setKelvin}
-            />
-          <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={isDark} title={isDark ? "Switch to light mode" : "Switch to dark mode"}>
+      <Navigation>
+        <ColorLab
+          hue={hue}
+          chroma={chroma}
+          light={light}
+          kelvin={kelvin}
+          setHue={setHue}
+          setChroma={setChroma}
+          setLight={setLight}
+          setGamut={setGamut}
+          setKelvin={setKelvin}
+        />
+        <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={isDark} title={isDark ? "Switch to light mode" : "Switch to dark mode"}>
           <svg className="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></svg>
           <svg className="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" /></svg>
-        </button><div className="social-links" aria-label="Social profiles">
-          <div className="social-profile-menu" onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.classList.add("dismissed"); } }} onMouseEnter={event => event.currentTarget.classList.remove("dismissed")} onFocus={event => event.currentTarget.classList.remove("dismissed")}>
-          <a href="https://www.linkedin.com/in/ahmetefeserdar/" target="_blank" rel="noreferrer" aria-label="LinkedIn profile" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM3.5 9h3v12h-3V9ZM10 9h3v1.6c.8-1.2 1.9-1.9 3.5-1.9 3 0 4 1.9 4 5V21h-3v-6.4c0-1.8-.5-2.9-2-2.9-1.7 0-2.5 1.2-2.5 3V21h-3V9Z" /></svg></a>
-            <div className="social-profile-card compact-social-card">
-              <div className="social-card-identity"><span className="social-brand social-brand-linkedin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM3.5 9h3v12h-3V9ZM10 9h3v1.6c.8-1.2 1.9-1.9 3.5-1.9 3 0 4 1.9 4 5V21h-3v-6.4c0-1.8-.5-2.9-2-2.9-1.7 0-2.5 1.2-2.5 3V21h-3V9Z" /></svg></span><div><span className="social-card-network">LinkedIn</span><strong>ahmetefeserdar</strong></div></div>
-              <a href="https://www.linkedin.com/in/ahmetefeserdar/" target="_blank" rel="noreferrer">View profile <span aria-hidden="true">↗</span></a>
-            </div>
-          </div>
-          <div className="social-profile-menu" onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.classList.add("dismissed"); } }} onMouseEnter={event => event.currentTarget.classList.remove("dismissed")} onFocus={event => event.currentTarget.classList.remove("dismissed")}>
-          <a href="https://github.com/ahmetefeserdar" target="_blank" rel="noreferrer" aria-label="GitHub profile" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.83c.85 0 1.71.11 2.51.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" /></svg></a>
-            <div className="social-profile-card compact-social-card">
-              <div className="social-card-identity"><span className="social-brand social-brand-github"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.83c.85 0 1.71.11 2.51.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" /></svg></span><div><span className="social-card-network">GitHub</span><strong>ahmetefeserdar</strong></div></div>
-              <a href="https://github.com/ahmetefeserdar" target="_blank" rel="noreferrer">View profile <span aria-hidden="true">↗</span></a>
-            </div>
-          </div>
-          <div className="social-profile-menu email-menu" onKeyDown={event => { if (event.key === "Escape") event.currentTarget.classList.add("dismissed"); }} onMouseEnter={event => event.currentTarget.classList.remove("dismissed")} onFocus={event => event.currentTarget.classList.remove("dismissed")}>
-          <a href="mailto:hello@ahmetefe.dev" aria-label="Email Ahmet Efe" title="Email"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 6 9 7 9-7" /></svg></a>
-            <div className="social-profile-card email-card">
-              <span className="social-card-network">A note, an idea, a hello</span>
-              <strong>Let’s talk.</strong>
-              <a className="email-address" href="mailto:hello@ahmetefe.dev">hello@ahmetefe.dev</a>
-              <a href="mailto:hello@ahmetefe.dev">Write an email <span aria-hidden="true">↗</span></a>
-            </div>
-          </div>
-        </div><CityPreview /></div>
-      </header>
+        </button>
+      </Navigation>
 
       <main id="main-content" tabIndex={-1}>
         <section className={quoteStyles.profile} id="profile">

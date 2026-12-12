@@ -154,7 +154,7 @@
 }
 @media (max-width: 980px) {
   .journey { padding-inline: 4vw; }
-  .inner { min-height: calc(100svh - 128px); }
+  .inner { min-height: calc(100svh - 64px); }
 }
 @media (max-width: 760px) {
   .inner { --label: 92px; --row: 38px; padding-block: 24px 36px; }
