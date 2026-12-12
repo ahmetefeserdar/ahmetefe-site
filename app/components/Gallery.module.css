@@ -4,7 +4,7 @@
   align-items: center;
   gap: clamp(28px, 3vw, 52px) clamp(18px, 2vw, 36px);
   margin: 32px auto 0;
-  max-width: 1380px;
+  max-width: 1260px;
   scroll-margin-top: 22px;
 }
 .print {
@@ -18,15 +18,14 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   margin-top: 12px;
 }
 .print em { font: italic 17px var(--serif); }
-.print small, .info { font: 11px var(--font-geist-mono); }
+.print small { font: 11px var(--font-geist-mono); }
 .print small { color: var(--muted); }
 .print:hover em { color: var(--accent-text); }
-.info { padding: 12px; color: inherit; cursor: pointer; }
-.signature { font: italic 24px var(--serif); color: var(--ink); text-transform: none; letter-spacing: -.04em; }
 @media (max-width: 850px) {
   .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; margin-top: 20px; }
 }

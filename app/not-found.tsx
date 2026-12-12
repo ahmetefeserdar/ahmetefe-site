@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Page not found — Ahmet Efe Serdar",
+  title: "Page not found | Ahmet Efe Serdar",
   robots: { index: false },
 };
 

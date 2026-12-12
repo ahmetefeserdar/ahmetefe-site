@@ -71,8 +71,8 @@
 .shortcuts a + a { border-top: 1px solid var(--line); }
 .tools { justify-self: end; }
 .tools > button {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   background: none;
   border: 0;
   padding: 0;
@@ -155,7 +155,7 @@
   .brand { font-size: 18px; }
 }
 @media (max-width: 355px) {
-  .menu { font-size: 0; width: 32px; justify-content: center; gap: 0; }
+  .menu { font-size: 0; width: 44px; justify-content: center; gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .item a, .item > a::after { transition: none; }

@@ -14,15 +14,15 @@ const systems = [
   {
     camera: { id: "camera", name: "Sony A7C", detail: "Digital · Silver · Sony E mount", width: 144, height: 52 },
     lenses: [
-      { id: "sony-2070g", iconRevision: "3c2b158", name: "Sony FE 20–70mm F4 G", detail: "Main lens · Sony E mount", width: 144, height: 97 },
-      { id: "sony", name: "Sony FE 28–60mm", detail: "Zoom lens · Sony E mount", width: 144, height: 144 },
-      { id: "viltrox", name: "Viltrox 40mm ƒ/2.5", detail: "Prime lens · Sony E mount", width: 132, height: 144 },
+      { id: "sony-2070g", iconRevision: "3c2b158", name: "Sony FE 20–70mm F4 G", detail: "At 20mm I can fit more of a narrow street into the frame.", width: 144, height: 97 },
+      { id: "sony", name: "Sony FE 28–60mm", detail: "For days when I want to keep the camera small and light.", width: 144, height: 144 },
+      { id: "viltrox", name: "Viltrox 40mm ƒ/2.5", detail: "One focal length for a walk. I move closer instead of zooming in.", width: 132, height: 144 },
     ],
   },
   {
     camera: { id: "minolta-xd", name: "Minolta XD", detail: "35mm film · Black · Minolta SR mount", width: 144, height: 103 },
     lenses: [
-      { id: "minolta-md50", name: "Minolta MD 50mm ƒ/1.4", detail: "Manual-focus prime · Minolta SR mount", width: 134, height: 144 },
+      { id: "minolta-md50", name: "Minolta MD 50mm ƒ/1.4", detail: "My lens for 35mm film. I set the aperture and focus by hand.", width: 134, height: 144 },
     ],
   },
 ];
@@ -46,7 +46,13 @@ function GearItem({ gear }: { gear: Gear }) {
   return (
     <li className={styles.item}>
       <Thumbnail gear={gear} />
-      <div className={styles.text}><p className={styles.name}>{gear.name}</p><p className={styles.detail}>{gear.detail}</p></div>
+      <div className={styles.text}>
+        <p className={styles.name}>
+          {gear.name}
+          {gear.id === "sony-2070g" && <span className={styles.main}>Main lens</span>}
+        </p>
+        <p className={styles.detail}>{gear.detail}</p>
+      </div>
     </li>
   );
 }
@@ -65,7 +71,7 @@ export default function GearDisplay() {
               <Thumbnail gear={camera} />
               <div className={styles.text}><h4 id={`gear-${camera.id}`}>{camera.name}</h4><p className={styles.detail}>{camera.detail}</p></div>
             </header>
-            <p className={`eyebrow ${styles.lensLabel}`}>Lenses for this camera</p>
+            <p className={`eyebrow ${styles.lensLabel}`}>{camera.name} {lenses.length === 1 ? "lens" : "lenses"}</p>
             <ul className={styles.items}>{lenses.map(lens => <GearItem key={lens.id} gear={lens} />)}</ul>
           </section>
         ))}
