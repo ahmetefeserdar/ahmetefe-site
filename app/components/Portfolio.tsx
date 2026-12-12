@@ -9,6 +9,7 @@ import CityPreview from "./CityPreview";
 import MergeEnergy from "./MergeEnergy";
 import GearDisplay from "./GearDisplay";
 import LensesProject from "./LensesProject";
+import Journey from "./Journey";
 import quoteStyles from "./ProfileQuote.module.css";
 
 type Photo = {
@@ -86,135 +87,35 @@ const photos: Photo[] = [
     fullSrc: `/frames/view/${String(photo.id).padStart(2, "0")}.webp`,
   }));
 
-const monthNumber = (date: string) => {
-  const [year, month] = date.split("-").map(Number);
-  return year * 12 + month - 1;
-};
+// Use the source filenames, since gallery display numbers can change.
+const profileFrames = ["01", "12", "27", "36", "44", "49"];
 
-const timelineStart = monthNumber("2021-09");
-const timelinePivot = monthNumber("2024-09");
-const timelineEnd = monthNumber("2026-09");
-
-// Earlier years are compressed to leave more room for the overlapping recent work.
-const timelinePosition = (date: string) => {
-  const month = monthNumber(date);
-
-  if (month <= timelinePivot) {
-    return ((month - timelineStart) / (timelinePivot - timelineStart)) * 42;
+function chooseProfilePhoto() {
+  const candidates = photos.filter(photo =>
+    profileFrames.some(frame => photo.src === `/frames/${frame}.webp`)
+  );
+  const key = "portfolio-last-profile-photo";
+  let previous: string | null = null;
+  try {
+    previous = localStorage.getItem(key);
+  } catch {
+    // Random selection still works with storage disabled.
   }
-
-  return 42 + ((month - timelinePivot) / (timelineEnd - timelinePivot)) * 58;
-};
-
-const journeyItems = [
-  {
-    id: "midas",
-    period: "Jun 2026 — now",
-    place: "Midas · Global Trade",
-    title: "Software Engineer",
-    detail: "I build backend systems for Global Trade at Midas, supporting US and EU markets with Java, Spring, and GraphQL. The stack spans event-driven messaging with Kafka, Redis, and Kubernetes deployments through ArgoCD. I joined as an intern and moved into a Software Engineer role in September, continuing part-time alongside my M.Sc.",
-    tags: ["Java", "Spring", "GraphQL", "Kafka", "Redis", "Kubernetes", "ArgoCD"],
-    current: true,
-    kind: "work",
-    startDate: "2026-06",
-    endDate: "2026-09",
-    row: 3,
-    short: "Midas",
-  },
-  {
-    id: "masters",
-    period: "2025 — now",
-    place: "ETH Zürich",
-    title: "M.Sc. Computer Science",
-    detail: "My focus is Visual & Interactive Computing: how images are formed, how visual information is interpreted, and how shapes and motion can be represented computationally. Coursework spans computer graphics and vision, shape modeling and geometry processing, computational models of motion, and computational intelligence. Big Data adds a complementary perspective on processing information at scale.",
-    tags: ["Computer graphics", "Computer vision", "Geometry processing", "Motion modeling", "Computational intelligence", "Big data"],
-    kind: "education",
-    startDate: "2025-09",
-    endDate: "2026-09",
-    row: 1,
-    short: "ETH M.Sc.",
-  },
-  {
-    id: "tutoring",
-    period: "Jan 2025 — Jun 2026",
-    place: "Private tutoring · Zürich",
-    title: "STEM Tutor",
-    detail: "I tutored two Kantonsschule students, primarily in mathematics, with additional support in physics, chemistry, and biology. Sessions centered on breaking down difficult concepts and working through problems step by step, adapting the explanation to each student and connecting abstract ideas to concrete examples.",
-    tags: ["Mathematics", "Physics", "Chemistry", "Biology"],
-    kind: "work",
-    startDate: "2025-01",
-    endDate: "2026-06",
-    row: 1,
-    short: "Tutoring",
-  },
-  {
-    id: "outlier",
-    period: "Dec 2024 — Jun 2026",
-    place: "Outlier AI · Remote",
-    title: "Mathematics Consultant",
-    detail: "I developed and evaluated prompts for AI chatbots, focusing on mathematical reasoning, accuracy, and model safety. The work involved assessing how models approached mathematical problems and collaborating with cross-functional teams to improve the quality of their reasoning and responses.",
-    tags: ["AI evaluation", "Reasoning"],
-    kind: "work",
-    startDate: "2024-12",
-    endDate: "2026-06",
-    row: 2,
-    short: "Outlier AI",
-  },
-  {
-    id: "habee",
-    period: "May — Jul 2025",
-    place: "HABEE Solutions · Zug",
-    title: "Software Engineering Intern",
-    detail: "I maintained and improved internal software at HABEE Solutions and built tools to automate repetitive workflows. The internship combined work in existing codebases with practical automation, turning manual processing steps into software-supported workflows and reducing the time spent on routine tasks.",
-    tags: ["Workflow automation", "Software maintenance", "Product engineering"],
-    kind: "work",
-    startDate: "2025-05",
-    endDate: "2025-07",
-    row: 0,
-    short: "HABEE",
-  },
-  {
-    id: "bachelors",
-    period: "2021 — 2025",
-    place: "ETH Zürich",
-    title: "B.Sc. Computer Science",
-    detail: "A broad foundation in computer science, from algorithms, probability, and numerical methods to systems programming, computer architecture, networks, and databases. I explored compiler design and rigorous software engineering alongside machine learning, visual computing, human–computer interaction, and information retrieval. Work in web engineering and FPGA design connected these ideas to software and hardware; my thesis brought the visual side together in a computational embroidery pipeline.",
-    tags: ["Algorithms", "Systems programming", "Databases", "Compiler design", "Machine learning", "Visual computing", "HCI", "FPGA design"],
-    kind: "education",
-    startDate: "2021-09",
-    endDate: "2025-09",
-    row: 0,
-    short: "ETH B.Sc.",
-  },
-].map((item) => ({
-  ...item,
-  start: timelinePosition(item.startDate),
-  end: timelinePosition(item.endDate),
-}));
-
-const timelineTicks = [
-  { label: "Sep 2021", date: "2021-09" },
-  { label: "Sep 2022", date: "2022-09" },
-  { label: "Sep 2023", date: "2023-09" },
-  { label: "Sep 2024", date: "2024-09" },
-  { label: "Sep 2025", date: "2025-09" },
-  { label: "Now", date: "2026-09" },
-].map((tick) => ({ ...tick, position: timelinePosition(tick.date) }));
-
-const bachelorStart = timelinePosition("2021-09");
-const bachelorEnd = timelinePosition("2025-09");
-const thesisStart = timelinePosition("2024-10");
-const thesisEnd = timelinePosition("2025-05");
-const thesisInsetStart = ((thesisStart - bachelorStart) / (bachelorEnd - bachelorStart)) * 100;
-const thesisInsetWidth = ((thesisEnd - thesisStart) / (bachelorEnd - bachelorStart)) * 100;
-
-function OrganizationLogo({ id }: { id: string }) {
-  const organization = id === "masters" || id === "bachelors" ? "eth" : id;
-  if (organization === "tutoring") return <span className="organization-logo tutoring-mark" aria-hidden="true">∑</span>;
-  if (organization === "outlier" || organization === "habee") return <span className={`organization-logo organization-wordmark organization-${organization}`}><Image src={`/organizations/${organization}-wordmark.svg`} alt="" width={organization === "habee" ? 180 : 160} height={80} unoptimized /></span>;
-  const extension = organization === "eth" || organization === "outlier" ? "svg" : "png";
-  return <span className={`organization-logo organization-${organization}`}><Image src={`/organizations/${organization}.${extension}`} alt="" width={organization === "eth" ? 120 : 40} height={organization === "eth" ? 20 : 40} unoptimized /></span>;
+  const pool = candidates.filter(photo => photo.src !== previous);
+  const choice = pool[Math.floor(Math.random() * pool.length)] ?? candidates[0] ?? photos[0];
+  try {
+    localStorage.setItem(key, choice.src);
+  } catch {
+    // Remembering the previous frame is optional.
+  }
+  return choice;
 }
+
+// One choice per document, shared across re-renders and Strict Mode mounts.
+const visitPhoto = typeof window === "undefined" ? null : chooseProfilePhoto();
+const subscribeToVisit = () => () => {};
+const readVisitPhoto = () => visitPhoto;
+const serverPhoto = () => null;
 
 // WCAG relative luminance of an hsl() colour, so the palette can be checked
 // against the paper before it reaches the page.
@@ -245,17 +146,6 @@ function readableLightness(hue: number, saturation: number, paperLuminance: numb
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return <span aria-hidden="true">{diagonal ? "↗" : "→"}</span>;
 }
-
-// Below this width the hero stacks, and an open colour lab would push the
-// journey a whole screen further down, so it starts folded there.
-const narrowQuery = "(max-width: 800px)";
-function subscribeToNarrow(onChange: () => void) {
-  const query = matchMedia(narrowQuery);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-const readNarrow = () => matchMedia(narrowQuery).matches;
-const serverNarrow = () => false;
 
 // Paper white balance, in Kelvin. The simple mode offers two presets; the
 // precision modes expose the whole range.
@@ -297,11 +187,6 @@ function ColorLab({
   setKelvin: (value: number) => void;
 }) {
   const [mode, setMode] = useState<"Simple" | "P3" | "sRGB">("Simple");
-  const narrow = useSyncExternalStore(subscribeToNarrow, readNarrow, serverNarrow);
-  // null follows the screen size (CSS hides the body on narrow screens before
-  // hydration); a click turns it into the visitor's explicit choice.
-  const [expanded, setExpanded] = useState<boolean | null>(null);
-  const open = expanded ?? !narrow;
   const exposure = `${light > 58 ? "+" : ""}${((light - 58) / 10).toFixed(1)} EV`;
   const palettes = [
     { name: "Terracotta", hue: 12, chroma: 88 },
@@ -312,16 +197,18 @@ function ColorLab({
     { name: "Rose", hue: 338, chroma: 64 },
   ];
   return (
-    <div className={`color-lab ${expanded === null ? "lab-auto" : open ? "lab-open" : "lab-closed"}`} role="group" aria-label="Page colours">
-      <button type="button" className="lab-head" aria-expanded={open} aria-controls="color-lab-body" onClick={() => setExpanded(!open)}>
-        <span>
-          <span className="eyebrow">Grade this page</span>
-          <span className="lab-status"><i /> Make it feel like you</span>
-        </span>
+    <>
+      <button className={quoteStyles.palette} type="button" popoverTarget="color-lab-body" aria-label="Adjust page colours" title="Adjust page colours">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <circle cx="12" cy="8" r="6" /><circle cx="8" cy="15" r="6" /><circle cx="16" cy="15" r="6" />
+        </svg>
+      </button>
+      <div popover="auto" className={`color-lab lab-open ${quoteStyles.panel}`} id="color-lab-body" role="group" aria-label="Page colours">
+      <button className="lab-head" type="button" popoverTarget="color-lab-body" popoverTargetAction="hide" aria-label="Close page colours">
+        <span className="eyebrow">Grade this page</span>
         <span className="live-swatch" aria-hidden="true" />
       </button>
-
-      <div className="lab-body" id="color-lab-body">
+      <div className="lab-body">
       <div className="gamut-switch color-mode-switch" aria-label="Site color character">
         {(["Simple", "P3", "sRGB"] as const).map((item) => (
           <button
@@ -371,6 +258,7 @@ function ColorLab({
       <p className="lab-readout">{mode === "Simple" ? "Your palette, across the page. Photos stay original." : <>H {hue}° · C {chroma} · {exposure} · {kelvin}K</>}</p>
       </div>
     </div>
+    </>
   );
 }
 
@@ -442,6 +330,7 @@ const readDarkTheme = () => document.documentElement.dataset.theme === "dark";
 const serverDarkTheme = () => false;
 
 export default function Portfolio() {
+  const profilePhoto = useSyncExternalStore(subscribeToVisit, readVisitPhoto, serverPhoto);
   const isDark = useSyncExternalStore(subscribeToTheme, readDarkTheme, serverDarkTheme);
   // The blocking script in the layout stamps data-theme before the first paint,
   // so the button reads the document instead of holding its own copy of the
@@ -483,7 +372,6 @@ export default function Portfolio() {
   const [gallery, setGallery] = useState<"editorial" | "contact-sheet">("editorial");
   const [photoCollection, setPhotoCollection] = useState("All frames");
   const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
-  const [activeJourney, setActiveJourney] = useState("midas");
   const [activeSection, setActiveSection] = useState("profile");
   const [activeSub, setActiveSub] = useState("portfolio");
   const navRef = useRef<HTMLElement>(null);
@@ -609,7 +497,19 @@ export default function Portfolio() {
           </div>
           <a href="#contact" data-primary aria-current={activeSection === "contact" ? "location" : undefined}>Contact</a>
         </nav>
-        <div className="header-contacts"><button className="theme-toggle" type="button" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={isDark} title={isDark ? "Switch to light mode" : "Switch to dark mode"}>
+        <div className="header-contacts">
+            <ColorLab
+              hue={hue}
+              chroma={chroma}
+              light={light}
+              kelvin={kelvin}
+              setHue={setHue}
+              setChroma={setChroma}
+              setLight={setLight}
+              setGamut={setGamut}
+              setKelvin={setKelvin}
+            />
+          <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={isDark} title={isDark ? "Switch to light mode" : "Switch to dark mode"}>
           <svg className="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></svg>
           <svg className="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" /></svg>
         </button><div className="social-links" aria-label="Social profiles">
@@ -640,94 +540,36 @@ export default function Portfolio() {
       </header>
 
       <main id="main-content" tabIndex={-1}>
-        <section className="hero profile-hero profile-camera profile-simple" id="profile">
+        <section className={quoteStyles.profile} id="profile">
           <SensorField />
-          <div className="hero-kicker"><span>01 / Profile</span><span>Computer graphics · vision · AI</span></div>
-          <div className="hero-copy">
-            <div className="identity-block">
-              <h1><span>Ahmet Efe</span>{" "}<em>Serdar.</em></h1>
-            </div>
-            <div className="hero-bottom profile-statement">
-              <p>I&apos;m a software engineer and an M.Sc. student at ETH Zürich, focused on computer graphics and visual computing. I like understanding how things work, from the systems behind a product to the geometry and light behind an image.</p>
-              <p>At Midas, I build backend systems for global markets. Away from the keyboard, I explore Zürich, Istanbul, and the places between them with a camera.</p>
-            </div>
-            <blockquote className={quoteStyles.reflection}>
-              <p>Photography teaches me that gaining something means letting something go. Better quality can mean more weight; convenience can mean less flexibility. Having it all costs money. Wait until you’re ready, and you miss the moment. Wait for perfection, and you miss the fun.</p>
-            </blockquote>
-            <div className="profile-links"><a href="#journey">Explore my work <Arrow diagonal /></a><a href="#photography">Through my lens <Arrow diagonal /></a></div>
+          <div className={quoteStyles.intro}>
+            <h1>Ahmet Efe <em>Serdar.</em></h1>
+            <p>I build backend systems at Midas and study computer graphics and visual computing at ETH Zürich.</p>
+            <p>When I’m away from my desk, I take my camera out on the streets of Zürich, Istanbul and the places in between.</p>
           </div>
-
-          <div className="profile-console">
-            <ColorLab
-              hue={hue}
-              chroma={chroma}
-              light={light}
-              kelvin={kelvin}
-              setHue={setHue}
-              setChroma={setChroma}
-              setLight={setLight}
-              setGamut={setGamut}
-              setKelvin={setKelvin}
-            />
-            <dl className="profile-facts">
-
-              <div><dt>Between</dt><dd>Zürich & Istanbul</dd></div>
-
-              <div><dt>Now</dt><dd>Software Engineer · Midas</dd></div>
-              <div><dt>Studying</dt><dd>Computer Science M.Sc. · ETH Zürich</dd></div>
-              <div><dt>Languages</dt><dd>Turkish · English · German</dd></div>
-            </dl>
-          </div>
-
+          <figure className={quoteStyles.print}>
+            {profilePhoto ? (
+              <>
+                <button type="button" aria-label={`Enlarge photograph: ${profilePhoto.alt}`} onClick={() => {
+                  setPhotoCollection("All frames");
+                  setSelectedPhoto(profilePhoto);
+                }}>
+                  <Image src={profilePhoto.src} alt={profilePhoto.alt} width={profilePhoto.width} height={profilePhoto.height}
+                    loader={frameLoader} sizes="(max-width: 760px) 92vw, 40vw" loading="eager" fetchPriority="high" />
+                </button>
+                <figcaption>
+                  <span>{profilePhoto.location}</span>
+                  <span>{profilePhoto.captured} · {profilePhoto.camera}</span>
+                </figcaption>
+              </>
+            ) : <div className={quoteStyles.placeholder} aria-hidden="true" />}
+          </figure>
+          <blockquote className={quoteStyles.reflection}>
+            <p>Photography teaches me that gaining something means letting something go. Better quality can mean more weight; convenience can mean less flexibility. Having it all costs money. Wait until you’re ready, and you miss the moment. Wait for perfection, and you miss the fun.</p>
+          </blockquote>
         </section>
 
-        <section className="journey section-grid" id="journey">
-          <div className="section-marker"><span>02</span><p>Journey</p></div>
-          <div className="journey-main">
-            <div className="journey-intro">
-              <h2>Some chapters run<br /><em>at the same time.</em></h2>
-              <p>A shared timeline of study and practice. Follow the overlaps, then explore the chapters behind them.</p>
-            </div>
-            <div className="journey-timeline" aria-label="Education and work timeline from September 2021 to September 2026">
-              <div className="journey-board-head"><div><span className="eyebrow">A view through time</span><h3>Learning. Building. Overlapping.</h3></div><span className="journey-range">2021 — 2026</span></div>
-              <div className="journey-axis" aria-hidden="true">
-                {timelineTicks.map(tick => <span key={tick.label} style={{ left: `${tick.position}%` }}>{tick.label}</span>)}
-              </div>
-              {["education", "work"].map(kind => <div className="journey-lane" key={kind}>
-                <p className="journey-lane-title"><span className={`lane-dot ${kind}`} />{kind === "education" ? "Education" : "Work & practice"}<span>{kind === "education" ? "The foundations" : "Putting it into practice"}</span></p>
-                {journeyItems.filter(item => item.kind === kind).sort((a, b) => a.start - b.start).map(item => <button
-                  key={item.id} type="button"
-                  className={`journey-track ${item.kind} ${activeJourney === item.id ? "active" : ""}`}
-                  onMouseEnter={() => setActiveJourney(item.id)} onFocus={() => setActiveJourney(item.id)}
-                  onClick={() => { setActiveJourney(item.id); document.getElementById(`chapter-${item.id}`)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" }); }}
-                  aria-label={`${item.short}, ${item.period}. View details`} aria-controls={`chapter-${item.id}`}>
-                  <span className="journey-track-label"><b>{item.short}</b><small>{item.period}</small></span>
-                  <span className="journey-track-plot" aria-hidden="true">
-                    {timelineTicks.map(tick => <i className="journey-guide" key={tick.label} style={{ left: `${tick.position}%` }} />)}
-                    <span className="journey-bar" style={{ left: `${item.start}%`, width: `${item.end - item.start}%` }}>
-                      {item.id === "bachelors" && <span className="journey-thesis" style={{ left: `${thesisInsetStart}%`, width: `${thesisInsetWidth}%` }}>Thesis</span>}
-                      {item.period.includes("now") && <i className="journey-now" />}
-                    </span>
-                  </span>
-                </button>)}
-              </div>)}
-              <div className="journey-board-foot"><span>Explore a chapter to see the details ↓</span><span>Earlier years compressed · more detail from Sep 2024</span></div>
-            </div>
-            <div className="journey-chapters-heading"><h3>The chapters so far.</h3><span>06 chapters · 02 ongoing</span></div>
-            <div className="journey-chapters">
-              {journeyItems.map((item, index) => (
-                <article id={`chapter-${item.id}`} key={item.id} className={`journey-chapter ${item.kind} ${activeJourney === item.id ? "active" : ""}`} onMouseEnter={() => setActiveJourney(item.id)}>
-                  <div className="chapter-top"><span className="chapter-number">{String(index + 1).padStart(2, "0")} / {item.kind === "education" ? "Education" : "Experience"}</span>{item.period.includes("now") && <span className="chapter-current"><i />Ongoing</span>}</div>
-                  <div className="chapter-organization"><OrganizationLogo id={item.id} /><p className="chapter-place">{item.place}</p></div>
-                  <h3>{item.title}</h3>
-                  <p className="chapter-period">{item.period}</p>
-                  <p className="chapter-detail">{item.detail}</p>
-                  <ul>{item.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+        <Journey />
 
         <section className="thesis thesis-reflow" id="thesis">
           <div className="section-heading thesis-heading">
