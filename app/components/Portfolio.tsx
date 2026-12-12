@@ -7,6 +7,7 @@ import frameLoader from "../frame-loader";
 import SensorField from "./SensorField";
 import Navigation from "./Navigation";
 import MergeEnergy from "./MergeEnergy";
+import galleryStyles from "./Gallery.module.css";
 import GearDisplay from "./GearDisplay";
 import LensesProject from "./LensesProject";
 import Journey from "./Journey";
@@ -86,6 +87,13 @@ const photos: Photo[] = [
     src: photo.src.replace("/photography/", "/frames/"),
     fullSrc: `/frames/view/${String(photo.id).padStart(2, "0")}.webp`,
   }));
+
+// Keep the same sequence when visitors expand the gallery or step through the viewer.
+const featuredFrames = [1, 12, 4, 17, 40, 22, 26, 35, 30, 43, 44, 48];
+const orderedPhotos = [
+  ...featuredFrames.map(id => photos[id - 1]),
+  ...photos.filter(photo => !featuredFrames.includes(photo.id)),
+];
 
 // Use the source filenames, since gallery display numbers can change.
 const profileFrames = ["01", "12", "27", "36", "44", "49"];
@@ -263,6 +271,7 @@ function ColorLab({
 }
 
 function Lightbox({ photo, neighbours, onClose, onNavigate, position, total }: { photo: Photo; neighbours: string[]; onClose: () => void; onNavigate: (direction: number) => void; position: number; total: number }) {
+  const [details, setDetails] = useState(true);
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const touchStart = useRef<{x:number;y:number} | null>(null);
@@ -291,7 +300,7 @@ function Lightbox({ photo, neighbours, onClose, onNavigate, position, total }: {
   }, [onClose, onNavigate]);
 
   return (
-    <div ref={dialogRef} className="lightbox" role="dialog" aria-modal="true" aria-label={`Photograph ${position} of ${total}`} onClick={onClose}>
+    <div ref={dialogRef} className="lightbox" data-details={details} role="dialog" aria-modal="true" aria-label={`Photograph ${position} of ${total}`} onClick={onClose}>
       <button ref={closeRef} type="button" onClick={onClose} aria-label="Close photograph">Close <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
       <div className="lightbox-frame" onClick={(event) => event.stopPropagation()}>
         <div className="lightbox-image" onTouchStart={event => { touchStart.current = {x:event.touches[0].clientX,y:event.touches[0].clientY}; }} onTouchEnd={event => { const start=touchStart.current; touchStart.current=null; if (!start) return; const dx=event.changedTouches[0].clientX-start.x,dy=event.changedTouches[0].clientY-start.y; if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5) onNavigate(dx<0?1:-1); }}>
@@ -304,16 +313,21 @@ function Lightbox({ photo, neighbours, onClose, onNavigate, position, total }: {
         </div>
         <div className="lightbox-caption">
           <div className="lightbox-navigation"><button type="button" onClick={()=>onNavigate(-1)} aria-label="Previous photograph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg></button><span aria-live="polite">{position} / {total}</span><button type="button" onClick={()=>onNavigate(1)} aria-label="Next photograph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></button></div>
-          <p><span>Frame {String(photo.id).padStart(2, "0")}</span>{photo.alt}</p>
+          <button type="button" className={galleryStyles.info} aria-expanded={details} aria-controls="photo-details" onClick={() => setDetails(!details)}>
+            {details ? "Hide details −" : "Photo details +"}
+          </button>
+          <div id="photo-details" hidden={!details}>
+          <p>{photo.alt}</p>
           <dl>
             <div><dt>Place</dt><dd>{photo.location}</dd></div>
-            <div><dt>Lens</dt><dd>{photo.focalLength}</dd></div>
+            <div><dt>Focal length</dt><dd>{photo.focalLength}</dd></div>
             <div><dt>Aperture</dt><dd>{photo.aperture}</dd></div>
             <div><dt>Shutter</dt><dd>{photo.shutter}s</dd></div>
             <div><dt>ISO</dt><dd>{photo.iso}</dd></div>
             <div><dt>Camera</dt><dd>{photo.camera}</dd></div>
             <div><dt>Captured</dt><dd>{photo.captured}</dd></div>
           </dl>
+          </div>
         </div>
       </div>
     </div>
@@ -418,9 +432,15 @@ export default function Portfolio() {
     } as CSSProperties;
   }, [hue, chroma, light, gamut, kelvin]);
 
-  const visiblePhotos = useMemo(() => photos.filter(photo => photoCollection === "All frames" || (photoCollection === "The Alps" ? photo.location.includes("Jungfrau") : photoCollection === "Istanbul" ? /Istanbul/.test(photo.location) : !/Jungfrau|Istanbul/.test(photo.location))), [photoCollection]);
-  const featuredFrames = [1, 4, 8, 12, 17, 22, 26, 30, 35, 40, 44, 48];
-  const displayedPhotos = showAllPhotos ? visiblePhotos : photoCollection === "All frames" ? visiblePhotos.filter(photo => featuredFrames.includes(photo.id)) : visiblePhotos.slice(0, 12);
+  const visiblePhotos = useMemo(() => {
+    if (photoCollection === "All frames") return orderedPhotos;
+    return photos.filter(photo => {
+      if (photoCollection === "The Alps") return photo.location.includes("Jungfrau");
+      if (photoCollection === "Istanbul") return photo.location.includes("Istanbul");
+      return !/Jungfrau|Istanbul/.test(photo.location);
+    });
+  }, [photoCollection]);
+  const displayedPhotos = showAllPhotos ? visiblePhotos : visiblePhotos.slice(0, 12);
   const neighbouringFrames = useMemo(() => {
     const index = visiblePhotos.findIndex(photo => photo.id === selectedPhoto?.id);
     if (index < 0) return [];
@@ -541,30 +561,43 @@ export default function Portfolio() {
           <div className="photography-head">
             <div className="section-marker"><span>04</span><p>Photography</p></div>
             <div>
-              <h2>Light, place,<br /><em>and attention.</em></h2>
-              <p>Small observations from mountain paths and city streets. A collection of light, architecture, and everyday details, photographed with my Sony A7C and iPhone.</p>
+              <h2>Selected <em>photographs.</em></h2>
+              <p>From the Jungfrau region to the streets of Zürich and Istanbul. I took these with my Sony A7C and iPhone.</p>
             </div>
             <div className="photo-controls">
               <div className="view-toggle" aria-label="Gallery layout">
-                <button type="button" className={gallery === "editorial" ? "active" : ""} onClick={() => setGallery("editorial")} aria-pressed={gallery === "editorial"}>Editorial</button>
+                <button type="button" className={gallery === "editorial" ? "active" : ""} onClick={() => setGallery("editorial")} aria-pressed={gallery === "editorial"}>Gallery</button>
                 <button type="button" className={gallery === "contact-sheet" ? "active" : ""} onClick={() => setGallery("contact-sheet")} aria-pressed={gallery === "contact-sheet"}>Contact sheet</button>
               </div>
             </div>
           </div>
 
-          <div className="gallery-toolbar"><div className="collection-filters" role="group" aria-label="Photo collection">{["All frames", "The Alps", "Swiss cities", "Istanbul"].map(collection => <button type="button" key={collection} aria-pressed={photoCollection === collection} onClick={() => setPhotoCollection(collection)}>{collection}</button>)}</div><p aria-live="polite">{String(visiblePhotos.length).padStart(2,"0")} frames <span>· Original edits</span></p></div>
+          <div className="gallery-toolbar"><div className="collection-filters" role="group" aria-label="Photo collection">{["All frames", "The Alps", "Swiss cities", "Istanbul"].map(collection => <button type="button" key={collection} aria-pressed={photoCollection === collection} onClick={() => setPhotoCollection(collection)}>{collection}</button>)}</div><p aria-live="polite">{String(visiblePhotos.length).padStart(2,"0")} photographs</p></div>
 
-          <div className={`photo-grid ${gallery}`} id="portfolio">
+          {gallery === "editorial" ? (
+            <div className={galleryStyles.gallery} id="portfolio">
+              {displayedPhotos.map(photo => (
+                <button type="button" className={galleryStyles.print} style={{ "--ratio": photo.width / photo.height } as CSSProperties} key={photo.id} onClick={() => setSelectedPhoto(photo)}
+                  aria-label={`Open frame ${photo.id}: ${photo.alt}`}>
+                  <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height}
+                    sizes="(max-width: 850px) 46vw, 30vw" loader={frameLoader} loading="lazy" draggable={false} />
+                  <span><em>{photo.location}</em><small>{photo.captured}</small></span>
+                </button>
+              ))}
+            </div>
+          ) : (
+          <div className="photo-grid contact-sheet" id="portfolio">
             {displayedPhotos.map((photo) => (
               <button className="photo-card" type="button" key={photo.id} onClick={() => setSelectedPhoto(photo)} aria-label={`Open frame ${photo.id}: ${photo.alt}`}>
                 <span>{String(photo.id).padStart(2, "0")}</span>
-                <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes={gallery === "contact-sheet" ? "(max-width: 700px) 50vw, 25vw" : "(max-width: 700px) 100vw, 40vw"} loader={frameLoader} loading="lazy" draggable={false} />
+                <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="(max-width: 700px) 50vw, 25vw" loader={frameLoader} loading="lazy" draggable={false} />
                 <small className="photo-place">{photo.location}<span className="photo-date"> · {photo.captured}</span></small>
                 <small className="photo-exif"><b>{photo.focalLength}</b><b>{photo.aperture}</b><b>{photo.shutter}s</b><b>ISO {photo.iso}</b></small>
                 <small className="view-frame">View frame ↗</small>
               </button>
             ))}
           </div>
+          )}
           {visiblePhotos.length > 12 && <div className="gallery-expansion"><p>{displayedPhotos.length} of {visiblePhotos.length} photographs</p><button type="button" aria-expanded={showAllPhotos} onClick={() => { setShowAllPhotos(!showAllPhotos); if(showAllPhotos) document.getElementById("photography")?.scrollIntoView({behavior:"instant"}); }}>{showAllPhotos ? "Back to selected frames" : `Show all ${visiblePhotos.length} photographs`}</button></div>}
           <GearDisplay />
 
@@ -574,8 +607,7 @@ export default function Portfolio() {
         <section className="contact section-grid" id="contact">
           <div className="section-marker light"><span>05</span><p>Contact</p></div>
           <div className="contact-copy">
-            <p>Have a problem worth looking at twice?</p>
-            <a href="mailto:hello@ahmetefe.dev">Let&apos;s talk.<Arrow diagonal /></a>
+            <a href="mailto:hello@ahmetefe.dev">Get in touch.<Arrow diagonal /></a>
             <div className="contact-email">
               <a href="mailto:hello@ahmetefe.dev">hello@ahmetefe.dev</a>
               <button type="button" onClick={copyEmail}>{emailCopied ? "Copied ✓" : "Copy"}</button>
@@ -592,8 +624,8 @@ export default function Portfolio() {
 
       <footer>
         {/* The static HTML carries the build year; the client corrects it after a new year starts. */}
-        <span suppressHydrationWarning>© {new Date().getFullYear()} Ahmet Efe Serdar</span>
-        <span>Graphics, systems &amp; photography</span>
+        <span suppressHydrationWarning>© {new Date().getFullYear()}</span>
+        <span className={galleryStyles.signature}>Ahmet Efe Serdar.</span>
         <a href="#profile">Back to top ↑</a>
       </footer>
 

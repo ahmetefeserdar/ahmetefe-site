@@ -1,0 +1,37 @@
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(28px, 3vw, 52px) clamp(18px, 2vw, 36px);
+  margin: 32px auto 0;
+  max-width: 1380px;
+  scroll-margin-top: 22px;
+}
+.print {
+  display: grid;
+  width: min(100%, calc(64svh * var(--ratio)));
+  justify-self: center;
+  cursor: zoom-in;
+}
+.print img { width: 100%; height: auto; }
+.print span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 12px;
+}
+.print em { font: italic 17px var(--serif); }
+.print small, .info { font: 11px var(--font-geist-mono); }
+.print small { color: var(--muted); }
+.print:hover em { color: var(--accent-text); }
+.info { padding: 12px; color: inherit; cursor: pointer; }
+.signature { font: italic 24px var(--serif); color: var(--ink); text-transform: none; letter-spacing: -.04em; }
+@media (max-width: 850px) {
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; margin-top: 20px; }
+}
+@media (max-width: 1080px) {
+  .print span { justify-content: start; text-align: left; margin-top: 8px; }
+  .print small { display: none; }
+  .print em { font-size: 14px; }
+}

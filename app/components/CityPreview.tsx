@@ -3,9 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 
 const cities = [
-  { name: "Zürich", country: "Switzerland", lat: 47.3769, lon: 8.5417, coordinates: "47.3769° N · 8.5417° E" },
-  { name: "Istanbul", country: "Türkiye", lat: 41.0082, lon: 28.9784, coordinates: "41.0082° N · 28.9784° E" },
+  { name: "Zürich", zone: "Europe/Zurich", country: "Switzerland", lat: 47.3769, lon: 8.5417, coordinates: "47.3769° N · 8.5417° E" },
+  { name: "Istanbul", zone: "Europe/Istanbul", country: "Türkiye", lat: 41.0082, lon: 28.9784, coordinates: "41.0082° N · 28.9784° E" },
 ];
+
+function LocalTime({ zone }: { zone: string }) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 10000);
+    return () => clearInterval(timer);
+  }, []);
+  return <time>{now.toLocaleTimeString("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit" })}</time>;
+}
 
 export default function CityPreview() {
   const [active, setActive] = useState<number | null>(null);
@@ -19,7 +28,7 @@ export default function CityPreview() {
     <i aria-hidden="true" />
     {cities.map((city, index) => <span key={city.name}>{index > 0 && <span className="city-separator" aria-hidden="true">·</span>}<button type="button" aria-expanded={active === index} aria-controls="city-map-preview" onPointerEnter={e => { if (e.pointerType === "mouse") setActive(index); }} onFocus={() => setActive(index)} onClick={() => setActive(index)}>{city.name}</button></span>)}
     {active !== null && <div className="city-map-card" id="city-map-preview" role="region" aria-label={`${cities[active].name}, ${cities[active].country} map`}>
-      <div className="city-map-heading"><span>Two places, one perspective</span><span aria-hidden="true">↗</span></div>
+      <div className="city-map-heading"><span>Local time in {cities[active].name}</span><LocalTime zone={cities[active].zone} /></div>
       <svg viewBox="0 0 342 270" role="img" aria-label={`Map of Europe highlighting ${cities[active].name} in ${cities[active].country}`}>
         <image href="/europe-map.svg" width="342" height="270" />
         <text x="66" y="86" className="map-region-label">EUROPE</text>
