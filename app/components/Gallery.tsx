@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { type CSSProperties, useRef, useState } from "react";
 import { go, shootPath, useArchive } from "./archiveLinks";
+import type { Place } from "../photoPlaces";
 import { PhotoMap } from "./ArchiveExtras";
 import FilmStock from "./FilmStock";
 import CopyLink from "./CopyLink";
@@ -86,6 +87,8 @@ export default function Gallery({ onOpen }: Props) {
     : shoot || path === "collections" ? "Collections" : "Selected work";
   const gear = path.startsWith("gear/") ? orderedPhotos.flatMap(p => [p.camera, p.lens])
     .find(name => name && "gear/" + encodeURIComponent(name) === path) : undefined;
+  const [pin, setPin] = useState<Place | null>(null);
+  const [fromMap, setFromMap] = useState<string>();
   const [place, setPlace] = useState(places[0]);
   const [medium, setMedium] = useState(media[0]);
   const [expanded, setExpanded] = useState(false);
@@ -104,6 +107,7 @@ export default function Gallery({ onOpen }: Props) {
   }
 
   function openShoot(next: Shoot) {
+    setFromMap(map ? next.id : undefined);
     go(shootPath(next));
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
@@ -112,7 +116,7 @@ export default function Gallery({ onOpen }: Props) {
   }
 
   function backToIndex() {
-    go("collections");
+    go(shoot && fromMap === shoot.id ? "map" : "collections");
     const id = shoot?.id;
     requestAnimationFrame(() => {
       const cover = document.querySelector<HTMLButtonElement>(`#portfolio button[data-collection="${id}"]`);
@@ -152,7 +156,7 @@ export default function Gallery({ onOpen }: Props) {
       )}
       {gear && <div className={styles.gearFilter}><h3>{gear} <small>{sequence.length} photos</small></h3>
         <button type="button" onClick={() => go("portfolio")}>Clear filter ×</button></div>}
-      {map ? <PhotoMap open={openShoot} /> : index && journal ? (
+      {map ? <PhotoMap active={pin} select={setPin} open={openShoot} /> : index && journal ? (
         <RollLibrary />
       ) : index ? (
         <div className={styles.collections}>
@@ -172,7 +176,7 @@ export default function Gallery({ onOpen }: Props) {
             <div className={styles.story} data-film={!!shoot.roll}>
               <div>
                 {shoot.roll && shoot.cover.film && <FilmStock stock={shoot.cover.film.stock} />}
-                {view === "Collections" && <button type="button" onClick={backToIndex}>← All collections</button>}
+                {view === "Collections" && <button type="button" onClick={backToIndex}>← {fromMap === shoot.id ? "Back to map" : "All collections"}</button>}
                 {journal && <div className={styles.rollNav}>
                   {rolls.length > 1 && <button type="button" onClick={() => go("film")}>← All rolls</button>}
                   <small>Roll {shoot.roll}</small>

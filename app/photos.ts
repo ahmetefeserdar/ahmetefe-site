@@ -1,3 +1,5 @@
+import type { Place } from "./photoPlaces";
+
 export type Photo = {
   id: number;
   src: string;
@@ -150,24 +152,24 @@ export const orderedPhotos = [
 export const profileFrames = ["01", "12", "27", "36", "44", "49", "51", "57", "61", "64"];
 
 // These legacy date-shaped IDs are permanent links. New trips can use any unique slug.
-const shoots = [
-  { id: "25-nov-2026", cover: 64, title: "Zürich after dark",
+const shoots: { id: string; place: Place; cover: number; title: string; note: string }[] = [
+  { id: "25-nov-2026", place: "zurich", cover: 64, title: "Zürich after dark",
     note: "Red trams, reflections on the water and the lights outside the opera house." },
-  { id: "30-oct-2026", cover: 50, title: "Winterthur on film",
+  { id: "30-oct-2026", place: "winterthur", cover: 50, title: "Winterthur on film",
     note: "My first roll starts with cyclists under yellow trees and ends with a musician under a street lamp." },
-  { id: "04-dec-2025", cover: 41, title: "Above Zürich",
+  { id: "04-dec-2025", place: "zurich", cover: 41, title: "Above Zürich",
     note: "Four views across the rooftops, with church spires between the branches." },
-  { id: "02-dec-2025", cover: 33, title: "Winterthur at blue hour",
+  { id: "02-dec-2025", place: "winterthur", cover: 33, title: "Winterthur at blue hour",
     note: "From the railway station to the Christmas market as the last daylight fades." },
-  { id: "19-oct-2025", cover: 12, title: "Up to Jungfrau",
+  { id: "19-oct-2025", place: "jungfrau", cover: 12, title: "Up to Jungfrau",
     note: "A climb in colour, from golden larches in the valley to blue ice and snow." },
-  { id: "20-sep-2025", cover: 15, title: "Stein am Rhein",
+  { id: "20-sep-2025", place: "stein", cover: 15, title: "Stein am Rhein",
     note: "A pair of studies in red and yellow, with geraniums and a vintage Mercedes." },
-  { id: "05-jun-2025", cover: 23, title: "Across the Bosphorus",
+  { id: "05-jun-2025", place: "bridge", cover: 23, title: "Across the Bosphorus",
     note: "Two angles on the bridge, following the cables up into the sky." },
-  { id: "28-may-2025", cover: 48, title: "Çamlıca, Istanbul",
+  { id: "28-may-2025", place: "camlica", cover: 48, title: "Çamlıca, Istanbul",
     note: "The mosque in afternoon light, from the curve of the domes to the patterns inside." },
-  { id: "22-may-2025", cover: 17, title: "Spring in Zug",
+  { id: "22-may-2025", place: "zug", cover: 17, title: "Spring in Zug",
     note: "Green leaves frame the streets, houses and railway signs of Zug." },
 ];
 
@@ -218,7 +220,7 @@ export function buildArchive(entries: Photo[]) {
     const film = cover.film;
     const roll = film && frames.every(p => p.film?.id === film.id) ? film.id : undefined;
     return {
-      id, frames, cover, roll, ...describe(frames),
+      id, frames, cover, roll, place: shoot?.place, ...describe(frames),
       title: shoot?.title ?? cover.location,
       note: shoot?.note ?? "",
     };

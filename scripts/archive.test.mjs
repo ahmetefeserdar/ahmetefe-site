@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { photoPlaces, project } from "../app/photoPlaces.ts";
 import { buildArchive, photos, rolls } from "../app/photos.ts";
 import { archiveStats } from "../app/archiveStats.ts";
 
@@ -25,4 +26,14 @@ test("physical cartridges and trips are independent of shooting dates", () => {
     assert.equal(group.counts.reduce((sum, [, n]) => sum + n, 0), entries.length);
   }
   assert.throws(() => buildArchive([film, { ...later, film: { ...film.film, stock: "Different" } }]), /Conflicting/);
+});
+
+test("each collection has a pin inside its regional map", () => {
+  for (const shoot of buildArchive(photos).collections) {
+    const place = photoPlaces[shoot.place];
+    assert.ok(place, shoot.title);
+    for (const position of Object.values(project(place))) {
+      assert.ok(position > 0 && position < 100, shoot.title);
+    }
+  }
 });
