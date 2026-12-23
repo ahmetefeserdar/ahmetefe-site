@@ -11,10 +11,10 @@ type Point = [number, number];
 
 const models = new Map<string, THREE.Object3D>();
 
-/** Fetches the realistic parts. Must finish before anything is built. */
-export async function loadModels() {
+/** Reads the realistic parts. Must finish before anything is built. */
+export async function loadModels(file: ArrayBuffer) {
   if (models.size) return;
-  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(new URL("./xd.glb", import.meta.url).href);
+  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(file, "");
   for (const model of scene.children) models.set(model.name, model);
 }
 
