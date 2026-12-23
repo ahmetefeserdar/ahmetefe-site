@@ -38,7 +38,7 @@ export default function LensesProject() {
           specifications. You can trace measurements back to their sources.
         </p>
         <a className={styles.visit} href="https://lenses.fyi/" target="_blank" rel="noopener noreferrer">
-          Explore lenses.fyi <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
+          Explore lenses.fyi<span className="sr-only"> (opens in a new tab)</span>
         </a>
       </div>
       <div className={styles.preview} role="group" aria-label="Compare my Sony A7C lenses">

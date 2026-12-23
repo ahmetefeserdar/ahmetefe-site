@@ -8,6 +8,7 @@ import { photos, orderedPhotos, profileFrames, type Photo } from "../photos";
 import frameLoader from "../frame-loader";
 import SensorField from "./SensorField";
 import Navigation from "./Navigation";
+import ThemeToggle from "./ThemeToggle";
 import MergeEnergy from "./MergeEnergy";
 import { frameKey, go, useArchive } from "./archiveLinks";
 import Gallery from "./Gallery";
@@ -70,10 +71,6 @@ function readableLightness(hue: number, saturation: number, paperLuminance: numb
     else high = mid;
   }
   return Math.floor(low);
-}
-
-function Arrow({ diagonal = false }: { diagonal?: boolean }) {
-  return <span aria-hidden="true">{diagonal ? "↗" : "→"}</span>;
 }
 
 // Paper white balance, in Kelvin. The simple mode offers two presets; the
@@ -191,28 +188,10 @@ function ColorLab({
   );
 }
 
-function subscribeToTheme(onChange: () => void) {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  return () => observer.disconnect();
-}
-
-const readDarkTheme = () => document.documentElement.dataset.theme === "dark";
-const serverDarkTheme = () => false;
-
 export default function Portfolio() {
   const initialPhoto = useSyncExternalStore(subscribeToVisit, readVisitPhoto, serverPhoto);
   const [shuffled, setShuffled] = useState<Photo | null>(null);
   const profilePhoto = shuffled ?? initialPhoto;
-  const isDark = useSyncExternalStore(subscribeToTheme, readDarkTheme, serverDarkTheme);
-  // The blocking script in the layout stamps data-theme before the first paint,
-  // so the button reads the document instead of holding its own copy of the
-  // theme: no wrong icon on the first frame, and nothing to re-sync on hydration.
-  const toggleTheme = () => {
-    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("portfolio-theme", next); } catch {}
-  };
   const [hue, setHue] = useState(12);
   const [chroma, setChroma] = useState(88);
   const [light, setLight] = useState(58);
@@ -340,10 +319,7 @@ export default function Portfolio() {
           setGamut={setGamut}
           setKelvin={setKelvin}
         />
-        <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label="Dark mode" aria-pressed={isDark} title={isDark ? "Switch to light mode" : "Switch to dark mode"}>
-          <svg className="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></svg>
-          <svg className="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" /></svg>
-        </button>
+        <ThemeToggle />
       </Navigation>
 
       <main id="main-content" tabIndex={-1}>
@@ -420,7 +396,7 @@ export default function Portfolio() {
                   hints for the downstream embroidery system of Liu et al.
                 </p>
                 <a className="text-link" href="https://github.com/ahmetefeserdar/Embroidery" target="_blank" rel="noreferrer">
-                  Explore the thesis on GitHub <Arrow diagonal />
+                  Explore the thesis on GitHub<span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </div>
             </div>
@@ -459,8 +435,8 @@ export default function Portfolio() {
             </div>
           </div>
           <div className={contact.social}>
-            <a href="https://github.com/ahmetefeserdar" target="_blank" rel="noreferrer">GitHub <Arrow diagonal /></a>
-            <a href="https://www.linkedin.com/in/ahmetefeserdar/" target="_blank" rel="noreferrer">LinkedIn <Arrow diagonal /></a>
+            <a href="https://github.com/ahmetefeserdar" target="_blank" rel="noreferrer">GitHub<span className="sr-only"> (opens in a new tab)</span></a>
+            <a href="https://www.linkedin.com/in/ahmetefeserdar/" target="_blank" rel="noreferrer">LinkedIn<span className="sr-only"> (opens in a new tab)</span></a>
           </div>
         </section>
       </main>

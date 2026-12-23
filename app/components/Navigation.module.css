@@ -36,6 +36,10 @@
   transition: color .18s;
 }
 .item > a { position: relative; }
+/* A page of its own, not a section of the homepage. */
+.item[data-page] { padding-left: clamp(19px, 2.15vw, 38px); }
+.item[data-page]::before { content: ""; position: absolute; left: 0; height: 18px; border-left: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); }
+.camera { flex: none; width: 1.9em; margin-right: .5em; fill: none; stroke: currentColor; stroke-width: 1.15; stroke-linejoin: round; stroke-linecap: round; }
 .item > a::after {
   content: "";
   position: absolute;
@@ -94,6 +98,7 @@
 @media (max-width: 1250px) {
   .row { width: 94%; grid-template-columns: auto 1fr auto; }
   .links { justify-content: center; gap: 18px; }
+  .item[data-page] { padding-left: 18px; }
   .brand { font-size: 19px; gap: 8px; }
   .brand img { width: 40px; }
 }
@@ -129,6 +134,8 @@
   }
   .links[data-open=true] { display: block; }
   .item { border-top: 1px solid var(--line); display: block; }
+  .item[data-page] { margin-top: 14px; padding: 0; border-top: 2px solid var(--ink); }
+  .item[data-page]::before { display: none; }
   .item > a { font-size: 25px; letter-spacing: -.045em; min-height: 56px; }
   .item > a[aria-current] { font: italic 28px var(--serif); }
   .item > a[aria-current]::after {

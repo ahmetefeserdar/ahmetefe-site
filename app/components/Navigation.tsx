@@ -1,10 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import CityPreview from "./CityPreview";
 import styles from "./Navigation.module.css";
 
+// Every entry is a section of the homepage, except those with a page of their own.
+// Those come last, behind a divider.
+const pages = ["minolta-xd"];
 const links = [
   ["profile", "Profile"],
   ["journey", "Journey"],
@@ -12,9 +17,23 @@ const links = [
   ["lenses-fyi", "lenses.fyi"],
   ["photography", "Photography"],
   ["contact", "Contact"],
+  ["minolta-xd", "Minolta XD"],
 ];
 
+/** The Minolta XD from the front: its outline, the edge of the leather, and the 50mm lens. */
+function CameraIcon() {
+  return (
+    <svg className={styles.camera} viewBox="0 0 30 20" aria-hidden="true">
+      <path d="M10 17.5H2.6a1.1 1.1 0 0 1-1.1-1.1V7.1A1.1 1.1 0 0 1 2.6 6h.9V4.6h5.7V6h1.6l1.7-3.6q.2-.4.7-.4h3.6q.5 0 .7.4L19.2 6h2.7V3.4h3.8V6h1.7a1.1 1.1 0 0 1 1.1 1.1v9.3a1.1 1.1 0 0 1-1.1 1.1H20" />
+      <path d="M1.5 9h7.9M20.6 9h7.9" />
+      <circle cx="15" cy="12.6" r="6" />
+    </svg>
+  );
+}
+
 export default function Navigation({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const page = pages.find(id => pathname.startsWith("/" + id));
   const [active, setActive] = useState("profile");
   const [open, setOpen] = useState<"menu" | "photos" | null>(null);
   const header = useRef<HTMLElement>(null);
@@ -68,24 +87,26 @@ export default function Navigation({ children }: { children: ReactNode }) {
     };
   }, [open]);
 
-  const primary = active === "portfolio" || active === "gear" ? "photography" : active;
+  const primary = page ?? (active === "portfolio" || active === "gear" ? "photography" : active);
+  const place = (id: string) => primary === id ? (page ? "page" : "location") : undefined;
+  const go = (id: string, props: ComponentProps<"a">) => page || pages.includes(id)
+    ? <Link {...props} href={pages.includes(id) ? "/" + id : "/#" + id} onClick={() => setOpen(null)} />
+    : <a {...props} href={"#" + id} onClick={() => setOpen(null)} />;
   return (
     <header className={styles.header} ref={header}>
       <div className={styles.row}>
-        <a className={styles.brand} href="#profile" aria-label="Ahmet Efe Serdar, home" onClick={() => setOpen(null)}>
+        {go("profile", { className: styles.brand, "aria-label": "Ahmet Efe Serdar, home", children: <>
           <Image src="/brand-mark.webp" alt="" width={76} height={43} loading="eager" unoptimized />
           <span>Ahmet Efe <em>Serdar.</em></span>
-        </a>
+        </> })}
         <button type="button" ref={menu} className={styles.menu} aria-expanded={open === "menu"}
           aria-controls="primary-navigation" onClick={() => setOpen(open ? null : "menu")}>
           {open === "menu" ? "Close" : "Menu"}<i aria-hidden="true" />
         </button>
         <nav id="primary-navigation" aria-label="Primary navigation" className={styles.links} data-open={open === "menu"}>
           {links.map(([id, label]) => (
-            <div className={styles.item} key={id}>
-              <a href={"#" + id} aria-current={primary === id ? "location" : undefined} onClick={() => setOpen(null)}>
-                {label}
-              </a>
+            <div className={styles.item} key={id} data-page={pages.includes(id) || undefined}>
+              {go(id, { "aria-current": place(id), children: pages.includes(id) ? <><CameraIcon />{label}</> : label })}
               {id === "photography" && <>
                 <button ref={photos} className={styles.chevron} type="button" aria-label="Photography shortcuts"
                   aria-expanded={open === "photos"} aria-controls="photo-links"
@@ -95,11 +116,11 @@ export default function Navigation({ children }: { children: ReactNode }) {
                   </svg>
                 </button>
                 <div id="photo-links" className={styles.shortcuts} data-open={open === "photos"}>
-                  <a href="#portfolio" aria-current={active === "portfolio" ? "location" : undefined} onClick={() => setOpen(null)}>Portfolio</a>
-                  <a href="#collections" onClick={() => setOpen(null)}>Collections</a>
-                  <a href="#film" onClick={() => setOpen(null)}>Film journal</a>
-                  <a href="#map" onClick={() => setOpen(null)}>Photo map</a>
-                  <a href="#gear" aria-current={active === "gear" ? "location" : undefined} onClick={() => setOpen(null)}>Gear</a>
+                  {go("portfolio", { "aria-current": !page && active === "portfolio" ? "location" : undefined, children: "Portfolio" })}
+                  {go("collections", { children: "Collections" })}
+                  {go("film", { children: "Film journal" })}
+                  {go("map", { children: "Photo map" })}
+                  {go("gear", { "aria-current": !page && active === "gear" ? "location" : undefined, children: "Gear" })}
                 </div>
               </>}
             </div>
