@@ -105,6 +105,8 @@ export default function Viewer({ engine, sections }: { engine: Engine; sections:
   }, [target, hovered, selected, out, playing]);
 
   useEffect(() => engine.highlight(playing ? null : target, ghosts), [engine, target, ghosts, playing]);
+  // The camera is shared, so a chosen part must not stay lit in the shooting section.
+  useEffect(() => () => engine.highlight(null), [engine]);
 
   const show = useCallback((next: View) => {
     setView(next);
