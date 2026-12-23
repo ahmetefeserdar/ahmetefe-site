@@ -41,18 +41,14 @@ export function Cassette({ film }: { film: Film }) {
   const [body, band, ink] = film.roll;
   const [name, speed] = [film.label.replace(/ \d+$/, ""), film.iso];
   return (
-    <svg className={styles.cassette} viewBox="0 0 96 64" aria-hidden="true">
-      {/* The leader, cut to half width, with its row of holes. */}
-      <path d="M44 9H72Q78 9 79 15T86 29H94V55H44Z" fill={film.emulsion} />
-      {[49, 56, 63, 70, 77, 84].map(x => <rect key={x} x={x} y="49" width="3.4" height="4" rx=".8" fill="#26231e" />)}
-      {[49, 56, 63, 70].map(x => <rect key={x} x={x} y="11" width="3.4" height="4" rx=".8" fill="#26231e" />)}
+    <svg className={styles.cassette} viewBox="1 0 46 64" aria-hidden="true">
       <rect x="17" y="0" width="13" height="6" rx="1.5" fill="#1c1b19" />
       <rect x="17" y="58" width="13" height="6" rx="1.5" fill="#1c1b19" />
       <rect x="4" y="6" width="40" height="52" fill={body} />
       <rect x="4" y="8" width="40" height="10" fill={band} />
       <rect x="4" y="50" width="40" height="3" fill={band} />
       <text x="24" y="31" fill={ink} textLength={name.length > 5 ? 34 : undefined} lengthAdjust="spacingAndGlyphs">{name}</text>
-      <text x="24" y="45" fill={ink} className={styles.speed}>{speed}</text>
+      <text x="24" y="45" fill={ink} className={styles.speed} textLength={speed > 999 ? 34 : undefined} lengthAdjust="spacingAndGlyphs">{speed}</text>
       <rect x="4" y="6" width="40" height="52" fill="url(#cassette-round)" />
       <rect x="2.5" y="4.5" width="43" height="4" rx="1.4" fill="#b9b6ae" />
       <rect x="2.5" y="55.5" width="43" height="4" rx="1.4" fill="#96938b" />

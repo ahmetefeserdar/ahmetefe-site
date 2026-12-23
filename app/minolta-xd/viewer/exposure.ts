@@ -11,6 +11,7 @@ export const APERTURES = [1.4, 2, 2.8, 4, 5.6, 8, 11, 16, 22];
 export const APERTURE_SCALE = [32, 22, 16, 11, 8, 5.6, 4, 2.8, 2, 1.4];
 export const SPEED_SCALE = [1000, 500, 250, 125, 60, 30, 15, 8, 4, 2, 1];
 export const FILM_SPEEDS = [12, 16, 20, 25, 32, 40, 50, 64, 80, 100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200];
+export const DISTANCES = [0.45, 0.5, 0.6, 0.8, 1, 1.2, 1.5, 2, 3, 5, 7, 10, 14, 30, 1000];
 export const COMPENSATIONS = [-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2];
 const SMALLEST = APERTURES.at(-1)!;
 /** The manual says "1 s or longer" when the lower arrow lights. Where it stops is a guess. */
