@@ -8,7 +8,7 @@ import CityPreview from "./CityPreview";
 import styles from "./Navigation.module.css";
 
 // Every entry is a section of the homepage, except those with a page of their own.
-// Those come last, behind a divider and with an arrow.
+// Those come last, behind a divider.
 const pages = ["minolta-xd"];
 const links = [
   ["profile", "Profile"],
@@ -19,6 +19,17 @@ const links = [
   ["contact", "Contact"],
   ["minolta-xd", "Minolta XD"],
 ];
+
+/** The Minolta XD from the front: its outline, the edge of the leather, and the 50mm lens. */
+function CameraIcon() {
+  return (
+    <svg className={styles.camera} viewBox="0 0 30 20" aria-hidden="true">
+      <path d="M10 17.5H2.6a1.1 1.1 0 0 1-1.1-1.1V7.1A1.1 1.1 0 0 1 2.6 6h.9V4.6h5.7V6h1.6l1.7-3.6q.2-.4.7-.4h3.6q.5 0 .7.4L19.2 6h2.7V3.4h3.8V6h1.7a1.1 1.1 0 0 1 1.1 1.1v9.3a1.1 1.1 0 0 1-1.1 1.1H20" />
+      <path d="M1.5 9h7.9M20.6 9h7.9" />
+      <circle cx="15" cy="12.6" r="6" />
+    </svg>
+  );
+}
 
 export default function Navigation({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -95,7 +106,7 @@ export default function Navigation({ children }: { children: ReactNode }) {
         <nav id="primary-navigation" aria-label="Primary navigation" className={styles.links} data-open={open === "menu"}>
           {links.map(([id, label]) => (
             <div className={styles.item} key={id} data-page={pages.includes(id) || undefined}>
-              {go(id, { "aria-current": place(id), children: pages.includes(id) ? <>{label}<span className={styles.arrow} aria-hidden="true">↗</span></> : label })}
+              {go(id, { "aria-current": place(id), children: pages.includes(id) ? <><CameraIcon />{label}</> : label })}
               {id === "photography" && <>
                 <button ref={photos} className={styles.chevron} type="button" aria-label="Photography shortcuts"
                   aria-expanded={open === "photos"} aria-controls="photo-links"

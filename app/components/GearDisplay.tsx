@@ -70,7 +70,7 @@ export default function GearDisplay() {
           <section key={camera.id} className={styles.system} aria-labelledby={`gear-${camera.id}`}>
             <header className={styles.camera}>
               <Thumbnail gear={camera} />
-              <div className={styles.text}><h4 id={`gear-${camera.id}`}>{camera.name}</h4><p className={styles.detail}>{camera.detail}</p>{camera.page && <Link className={styles.explore} href={camera.page}>Take it apart in 3D <span aria-hidden="true">↗</span></Link>}</div>
+              <div className={styles.text}><h4 id={`gear-${camera.id}`}>{camera.name}</h4><p className={styles.detail}>{camera.detail}</p>{camera.page && <Link className={styles.explore} href={camera.page}>Take it apart in 3D</Link>}</div>
             </header>
             <p className={`eyebrow ${styles.lensLabel}`}>{camera.name} {lenses.length === 1 ? "lens" : "lenses"}</p>
             <ul className={styles.items}>{lenses.map(lens => <GearItem key={lens.id} gear={lens} />)}</ul>
