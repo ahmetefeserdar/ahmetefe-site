@@ -126,7 +126,8 @@ a { color: inherit; text-decoration: none; }
 .thesis-copy-grid { display: grid; grid-template-columns: 1.05fr .75fr .75fr; align-items: start; padding: clamp(42px, 5vw, 74px) 0 0; gap: 6vw; }
 .thesis-copy-grid p { margin: 0; color: #b4b6ad; font-size: 14px; line-height: 1.72; }
 .thesis-copy-grid .thesis-lede { color: #f0ede4; font-family: var(--serif); font-size: clamp(34px, 3.7vw, 58px); line-height: 1.03; letter-spacing: -.04em; }
-.text-link { display: flex; align-items: center; justify-content: space-between; margin-top: 29px; padding: 13px 0; border-top: 1px solid rgba(255,255,255,.25); border-bottom: 1px solid rgba(255,255,255,.25); font-size: 11px; font-weight: 700; }
+.text-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 16px; border-bottom: 1px solid var(--accent-text); font-size: 14px; font-weight: 500; }
+.text-link:hover { color: var(--accent-text); }
 @keyframes seam-travel { to { background-position: 30px 0; } }
 
 .photography { padding: clamp(90px, 10vw, 150px) 3.4vw; color: #f0ede4; background: #11120f; }
@@ -371,7 +372,7 @@ html[data-theme="dark"] .site-shell { color-scheme:dark;--paper:var(--night-pape
 .thesis .section-marker span,.photography .section-marker span { border-color:var(--line); }
 .thesis-heading > p,.thesis-copy-grid p,.thesis-findings p,.thesis-findings .eyebrow,.stitch-labels,.photography-head > div:nth-child(2) > p,.photo-exif,.view-frame,.gear-section dt,.gallery-toolbar p span { color:var(--muted); }
 .thesis-copy-grid .thesis-lede,.photo-place,.gallery-toolbar p { color:var(--ink); }
-.stitch-labels,.thesis .text-link,.gallery-toolbar,.gear-section,.gear-section dl > div,.photography .view-frame,.photography .view-toggle { border-color:var(--line); }
+.stitch-labels,.gallery-toolbar,.gear-section,.gear-section dl > div,.photography .view-frame,.photography .view-toggle { border-color:var(--line); }
 .photography .view-toggle button,.collection-filters button { color:var(--muted); }
 .photography .view-toggle button.active,.collection-filters button[aria-pressed="true"] { color:var(--ink);background:var(--accent-soft);border-color:var(--accent); }
 .collection-filters button:hover { color:var(--ink);background:var(--accent-soft); }
@@ -524,7 +525,7 @@ html[data-theme="dark"] .not-found { --paper: #15120f; --ink: #eeeae2; --muted: 
 .not-found h1 { margin: 0; font-size: clamp(64px, 11vw, 150px); font-weight: 470; line-height: .9; letter-spacing: -.07em; }
 .not-found h1 em { color: var(--accent-display); font-family: var(--serif); font-weight: 400; letter-spacing: -.045em; }
 .not-found-copy { max-width: 440px; margin: clamp(28px, 5vh, 48px) 0 28px; color: var(--muted); font-size: 16px; line-height: 1.6; }
-.not-found-link { display: inline-flex; width: fit-content; padding-bottom: 8px; border-bottom: 1px solid var(--ink); font-family: var(--serif); font-size: 18px; gap: 14px; }
+.not-found-link { display: inline-flex; width: fit-content; padding-bottom: 8px; border-bottom: 1px solid var(--ink); font-family: var(--serif); font-size: 18px; }
 .not-found-link:hover, .not-found-link:focus-visible { color: var(--accent-display); border-color: var(--accent-display); }
 
 /* Keep the project, photographs and contact aligned with the profile. */

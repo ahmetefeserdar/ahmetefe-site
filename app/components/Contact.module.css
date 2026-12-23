@@ -20,7 +20,7 @@
 .email a { font-size: clamp(17px, 1.6vw, 22px); letter-spacing: -.025em; }
 .email button { min-width: 44px; cursor: pointer; }
 .social { align-self: flex-end; gap: 32px; font-size: 15px; }
-.social span { color: var(--accent-text); }
+.social a { text-decoration: underline; text-decoration-color: var(--accent-text); text-decoration-thickness: 1px; text-underline-offset: 8px; }
 .footer { padding-block: 14px; gap: 12px; }
 .footer a { color: var(--ink); }
 .section :is(a,button):hover, .footer a:hover { color: var(--accent-text); }

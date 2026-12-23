@@ -73,10 +73,6 @@ function readableLightness(hue: number, saturation: number, paperLuminance: numb
   return Math.floor(low);
 }
 
-function Arrow({ diagonal = false }: { diagonal?: boolean }) {
-  return <span aria-hidden="true">{diagonal ? "↗" : "→"}</span>;
-}
-
 // Paper white balance, in Kelvin. The simple mode offers two presets; the
 // precision modes expose the whole range.
 const WARM_KELVIN = 3200;
@@ -400,7 +396,7 @@ export default function Portfolio() {
                   hints for the downstream embroidery system of Liu et al.
                 </p>
                 <a className="text-link" href="https://github.com/ahmetefeserdar/Embroidery" target="_blank" rel="noreferrer">
-                  Explore the thesis on GitHub <Arrow diagonal />
+                  Explore the thesis on GitHub<span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </div>
             </div>
@@ -439,8 +435,8 @@ export default function Portfolio() {
             </div>
           </div>
           <div className={contact.social}>
-            <a href="https://github.com/ahmetefeserdar" target="_blank" rel="noreferrer">GitHub <Arrow diagonal /></a>
-            <a href="https://www.linkedin.com/in/ahmetefeserdar/" target="_blank" rel="noreferrer">LinkedIn <Arrow diagonal /></a>
+            <a href="https://github.com/ahmetefeserdar" target="_blank" rel="noreferrer">GitHub<span className="sr-only"> (opens in a new tab)</span></a>
+            <a href="https://www.linkedin.com/in/ahmetefeserdar/" target="_blank" rel="noreferrer">LinkedIn<span className="sr-only"> (opens in a new tab)</span></a>
           </div>
         </section>
       </main>

@@ -71,7 +71,6 @@ function RollLibrary() {
             <small>{roll.equipment}</small>
           </span>
           <span>{roll.note}</span>
-          <i aria-hidden="true">↗</i>
         </button>
       ))}
     </div>
@@ -165,7 +164,7 @@ export default function Gallery({ onOpen }: Props) {
               onClick={() => openShoot(entry)}>
               <Image src={entry.cover.src} alt="" loader={frameLoader} width={entry.cover.width}
                 height={entry.cover.height} sizes="(max-width: 600px) 92vw, (max-width: 900px) 44vw, 28vw" />
-              <span>{entry.title} <i aria-hidden="true">↗</i></span>
+              <span>{entry.title}</span>
               <small>{entry.date} · {entry.frames.length} photos{entry.roll && ` · Roll ${entry.roll}`}</small>
             </button>
           ))}
@@ -210,7 +209,7 @@ export default function Gallery({ onOpen }: Props) {
                     <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="(max-width: 700px) 46vw, (max-width: 980px) 30vw, min(22vw, 330px)" loader={frameLoader} loading="lazy" draggable={false} />
                     <small className="photo-place">{photo.location}<span className="photo-date"> · {photo.captured}</span></small>
                     <small className="photo-exif"><b>{photo.focalLength}</b>{photo.film && <b>{photo.film.stock}</b>}{photo.aperture && <b>{photo.aperture}</b>}{photo.shutter && <b>{photo.shutter}s</b>}{photo.iso != null && <b>ISO {photo.iso}</b>}</small>
-                    <small className="view-frame">View frame ↗</small>
+                    <small className="view-frame">View frame</small>
                   </button>
                 ))}
               </div>

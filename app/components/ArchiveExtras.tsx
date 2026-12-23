@@ -86,7 +86,7 @@ export function PhotoMap({ active, select, open }: Props) {
                     <button key={entry.id} data-collection={entry.id} type="button" onClick={() => open(entry)}>
                       <Image src={entry.cover.src} alt="" loader={frameLoader} width={entry.cover.width}
                         height={entry.cover.height} sizes="120px" />
-                      <span>{entry.title} <i aria-hidden="true">↗</i></span>
+                      <span>{entry.title}</span>
                       <small>{entry.date} · {entry.frames.length} photos</small>
                     </button>
                   ))}

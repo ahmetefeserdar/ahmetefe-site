@@ -26,7 +26,7 @@
 .layout:active { transform: translateY(1px); }
 .library button {
   display: grid;
-  grid-template-columns: 90px 1fr 1fr auto;
+  grid-template-columns: 90px 1fr 1fr;
   gap: 28px;
   width: 100%;
   align-items: center;
@@ -39,12 +39,11 @@
 .library button > span:first-of-type { display: grid; gap: 6px; }
 .library strong { font: italic 28px/1.15 var(--serif); letter-spacing: -.035em; }
 .library img { width: 100%; height: auto; transform: rotate(-5deg); }
-.library i, .library button:hover strong { color: var(--accent-text); }
+.library button:hover strong { color: var(--accent-text); }
 .rollNav { display: flex; gap: 14px; align-items: baseline; }
 @media (max-width: 760px) {
-  .library button { grid-template-columns: 58px 1fr auto; gap: 12px; }
+  .library button { grid-template-columns: 58px 1fr; gap: 12px; }
   .library button > span:last-of-type { grid-column: 2 / -1; }
-  .library i { grid-column: 3; grid-row: 1; }
   .library strong { font-size: 23px; }
 }
 .filters { margin-block: 6px 18px; gap: 16px; }
@@ -58,7 +57,6 @@
 .collections button { display: grid; text-align: left; align-content: start; }
 .collections img { width: 100%; aspect-ratio: 3/2; object-fit: cover; }
 .collections span { display: flex; justify-content: space-between; gap: 8px; margin: 14px 0 4px; font: italic clamp(22px, 2vw, 30px)/1.1 var(--serif); letter-spacing: -.035em; }
-.collections i { font: 17px var(--font-geist-sans); color: var(--accent-text); }
 .collections button:hover span, .print:hover em { color: var(--accent-text); }
 .story {
   display: grid;
