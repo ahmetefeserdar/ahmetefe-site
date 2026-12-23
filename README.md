@@ -16,6 +16,8 @@ Deploy that directory; `next start` is not supported by this static-export setup
 ## Structure
 
 - `app/`: route, metadata, icons, active `globals.css`, gallery loader and UI components.
+- `app/minolta-xd/`: the interactive 3D camera at `/minolta-xd`, with its models, photos and sound. See [its notes](docs/minolta-xd.md).
+- `test/`: checks for the camera page. Run them with `npm test`.
 - `public/`: assets used by the live website, including generated gallery and gear images.
 - `assets/photography/`: original photo masters, excluded from the deployed site.
 - `assets/gear/`: original product photos and source attribution.
