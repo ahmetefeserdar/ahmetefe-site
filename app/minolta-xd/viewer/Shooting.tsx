@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Re
 import * as THREE from "three";
 import { Cassette, Dial, Icon, ModePlate } from "./Controls.tsx";
 import { type Engine, RIG } from "./engine.ts";
-import { APERTURES, COMPENSATIONS, FILM_SPEEDS, SPEEDS, advice, apertureLabel, type Speed } from "./exposure.ts";
+import { APERTURES, COMPENSATIONS, FILM_SPEEDS, SPEEDS, advice, apertureLabel, shakes, type Speed } from "./exposure.ts";
 import { FILM, FILMS, SCENE, SCENES } from "./film.ts";
 import Finder from "./Finder.tsx";
 import { DISTANCES, LAST_FRAME, SPOTS, type Control, type Shoot, type Spot } from "./shoot.ts";
@@ -238,6 +238,7 @@ export default function Shooting({ engine, shoot, sections }: { engine: Engine; 
                 <div>
                   <h2>{FILM[showing.shot.film].name}, frame {showing.shot.frame}</h2>
                   <p>{showing.shot.shutter} at {apertureLabel(showing.shot.aperture)}, {exposed(showing.shot.stops)}</p>
+                  {shakes(showing.shot.seconds) && <p>Blurred by hand shake: {showing.shot.shutter} is too slow to hold by hand. Try a wider aperture.</p>}
                 </div>
                 <button type="button" className={`${shared.button} ${shared.primary}`} autoFocus onClick={() => shoot.show(null)}><Icon name="camera" />Back to the camera</button>
               </figcaption>

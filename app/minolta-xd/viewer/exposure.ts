@@ -84,8 +84,13 @@ export function litMarks(meter: Meter): number[] {
   return other === undefined ? [nearest] : [nearest, other];
 }
 
-/** What the camera is about to do, in one line, for the mode in use. */
+/** What the camera is about to do, in one line, for the mode in use, with a warning if it will shake. */
 export function advice(settings: Settings, ev: number): string {
+  const { seconds } = expose(settings, ev);
+  return plainAdvice(settings, ev) + (seconds !== "bulb" && shakes(seconds) ? ". Slow: your hands will blur it" : "");
+}
+
+function plainAdvice(settings: Settings, ev: number): string {
   const { mode, speed, aperture, iso, compensation } = settings;
   const { seconds, aperture: used, meter } = expose(settings, ev);
   if (seconds === "bulb") return "B: the shutter stays open until you press again";
@@ -99,7 +104,7 @@ export function advice(settings: Settings, ev: number): string {
   }
   if (mode === "A") {
     if (meter.light === "over") return "Too bright: choose a higher f-number";
-    return `The camera sets ${speedLabel(seconds)}${meter.light === "under" ? ": use a steady support" : ""}`;
+    return `The camera sets ${speedLabel(seconds)}`;
   }
   if (typeof meter.light === "string") return `Past the lens's range, so the speed becomes ${speedLabel(seconds)}`;
   return aperture === SMALLEST ? `The camera sets ${apertureLabel(used)}` : `Turn the aperture to the green ${SMALLEST} to see the scale`;
@@ -118,6 +123,12 @@ export function blurOnFilm(subject: number, focus: number, aperture: number) {
   const side = (d: number) => (Number.isFinite(d) ? f / (d - f) : 0);
   return Math.abs(side(subject) - side(focus)) * (f / aperture) * 100;
 }
+
+/** Width of the smear on film, in cm, from holding a 50 mm lens by hand.
+    An estimate: just invisible at 1/60 s, then growing more slowly than the time, as hands sway back and forth. */
+export const shakeOnFilm = (seconds: number) => Math.min(0.12, 0.003 * (seconds * 60) ** 0.75);
+/** Slow enough for the smear to show in the photo. */
+export const shakes = (seconds: number) => seconds > 1 / 20;
 
 /** Light at the middle of the frame counts most, as in the real meter. */
 export function centreWeighted(luminance: (x: number, y: number) => number) {
