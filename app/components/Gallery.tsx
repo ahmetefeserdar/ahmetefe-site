@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import { type CSSProperties, useRef, useState } from "react";
-import { go, shootPath, useArchive } from "./archiveLinks";
-import type { Place } from "../photoPlaces";
+import { go, shootPath, useArchive } from "../lib/archiveLinks";
+import type { Place } from "../data/photoPlaces";
 import { PhotoMap } from "./ArchiveExtras";
 import FilmStock from "./FilmStock";
 import CopyLink from "./CopyLink";
-import { collections, rolls, photos, digitalPhotos, orderedPhotos, type Photo } from "../photos";
-import frameLoader from "../frame-loader";
+import { collections, rolls, photos, digitalPhotos, orderedPhotos, type Photo } from "../data/photos";
+import frameLoader from "../lib/frame-loader";
 import styles from "./Gallery.module.css";
 
 const views = ["Selected work", "Collections", "Film journal", "Map"] as const;

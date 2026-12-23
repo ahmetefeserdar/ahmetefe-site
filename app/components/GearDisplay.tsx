@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { photos } from "../photos";
+import { photos } from "../data/photos";
 import styles from "./GearDisplay.module.css";
 
 type Gear = {

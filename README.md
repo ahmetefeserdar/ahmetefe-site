@@ -15,12 +15,15 @@ Deploy that directory; `next start` is not supported by this static-export setup
 
 ## Structure
 
-- `app/`: route, metadata, icons, active `globals.css`, gallery loader and UI components.
+- `app/`: pages, metadata, icons and `globals.css`.
+- `app/components/`: the parts of the main page.
+- `app/data/`: the photo list, its places and its statistics.
+- `app/lib/`: helpers for image sizes, gallery links and colours.
 - `app/minolta-xd/`: the interactive 3D camera at `/minolta-xd`, with its models, photos and sound. See [its notes](docs/minolta-xd.md).
-- `test/`: checks for the camera page. Run them with `npm test`.
+- `test/`: checks for the gallery and the camera page. Run them with `npm test`.
 - `public/`: assets used by the live website, including generated gallery and gear images.
 - `assets/photography/`: original photo masters, excluded from the deployed site.
-- `assets/gear/`: original product photos and source attribution.
+- `assets/gear/`: original product photos, full-size cutouts and source attribution.
 - `assets/thesis/`: supporting thesis images and the full-size teaser master.
 - `assets/brand/`: full-size logo mark and social preview masters; `public/` holds the compressed copies.
 - `scripts/`: image preparation tools.
@@ -40,13 +43,13 @@ python scripts/prepare-gear-cutouts.py
 ```
 
 Gallery derivatives are 640 and 1280 pixels wide; lightbox images have a 2400-pixel
-longest edge. Gear cutouts are generated from `assets/gear/` into `public/gear/`.
+longest edge. Gear icons are generated from `assets/gear/` into `public/gear/icons/`.
 Commit generated public assets along with changes to their preparation scripts.
 Normal builds use these checked-in assets and do not require Python.
 
 ## Adding photos and rolls
 
-Add the three WebP sizes and a frame record in `app/photos.ts`. Use a new permanent
+Add the three WebP sizes and a frame record in `app/data/photos.ts`. Use a new permanent
 numeric source ID and filename. A file upload alone does not add a gallery entry.
 
 - Set `collection` to a stable trip or series slug. Reuse the slug for later additions.
@@ -60,4 +63,4 @@ numeric source ID and filename. A file upload alone does not add a gallery entry
   Use capture order within a day. Date ranges, gear, locations, counts, roll library
   and statistics are calculated from published frames. The regional map currently
   has pins for Switzerland and Istanbul.
-- Test grouping with `node --experimental-strip-types --test scripts/archive.test.mjs`.
+- Test grouping with `npm test`.

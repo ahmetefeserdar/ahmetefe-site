@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { collections, rolls, photos, type Photo } from "../photos";
+import { collections, rolls, photos, type Photo } from "../data/photos";
 
 
 export const frameKey = (photo: Photo) => photo.src.split("/").pop()!.replace(".webp", "");
