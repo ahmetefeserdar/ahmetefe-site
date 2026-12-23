@@ -20,7 +20,7 @@ html[data-theme="dark"] :is(.plate, .dial) { outline: 1px solid var(--line); out
 .control[data-idle="true"] output { opacity: .6; }
 .control button:focus-visible { outline: 2px solid var(--accent) !important; outline-offset: -3px !important; }
 
-.cassette { flex: none; width: 84px; height: 56px; }
+.cassette { flex: none; width: 46px; height: 64px; }
 .cassette text { font: 800 9.5px "Avenir Next", Arial, sans-serif; text-anchor: middle; }
 .cassette .speed { font-size: 14px; }
 .icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }

@@ -5,14 +5,13 @@ import { AXIS } from "./data.ts";
 import { Beam } from "./beam.ts";
 import { EMULSION_AT, Emulsion } from "./emulsion.ts";
 import { type Engine, RIG } from "./engine.ts";
-import { APERTURES, COMPENSATIONS, FILM_SPEEDS, SPEEDS, expose, apertureLabel, speedLabel, stopsFor, type Settings } from "./exposure.ts";
+import { APERTURES, COMPENSATIONS, DISTANCES, FILM_SPEEDS, SPEEDS, expose, apertureLabel, speedLabel, stopsFor, type Settings } from "./exposure.ts";
 import { FILM, SCENE, develop, loadPicture, type Developed, type FilmId, type Picture, type SceneId, type Shot } from "./film.ts";
 import { REST, modeAngle, type State as Pieces } from "./moves.ts";
 import { Roll, TO_SPOOL } from "./roll.ts";
 import { CameraSound, closing, opening, shotHits, windHits, type Hit } from "./sound.ts";
 import { CURTAIN_TRAVEL, FIRST_CURTAIN, shotAt, shotLength } from "./timing.ts";
 
-export const DISTANCES = [0.45, 0.5, 0.6, 0.8, 1, 1.2, 1.5, 2, 3, 5, 7, 10, 14, 30, 1000];
 export const LAST_FRAME = 36;
 
 export type Control = "iso" | "compensation" | "mode" | "speed" | "aperture" | "focus";

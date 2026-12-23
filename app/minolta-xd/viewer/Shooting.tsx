@@ -6,10 +6,10 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Re
 import * as THREE from "three";
 import { Cassette, Dial, Icon, ModePlate } from "./Controls.tsx";
 import { type Engine, RIG } from "./engine.ts";
-import { APERTURES, COMPENSATIONS, FILM_SPEEDS, SPEEDS, advice, apertureLabel, shakes, type Speed } from "./exposure.ts";
-import { FILM, FILMS, SCENE, SCENES } from "./film.ts";
+import { APERTURES, DISTANCES, COMPENSATIONS, FILM_SPEEDS, SPEEDS, advice, apertureLabel, shakes, type Speed } from "./exposure.ts";
+import { FILM, FILMS, SCENE, SCENES, type FilmId } from "./film.ts";
 import Finder from "./Finder.tsx";
-import { DISTANCES, LAST_FRAME, SPOTS, type Control, type Shoot, type Spot } from "./shoot.ts";
+import { LAST_FRAME, SPOTS, type Control, type Shoot, type Spot } from "./shoot.ts";
 import styles from "./Shooting.module.css";
 import shared from "./Viewer.module.css";
 import { Studio, STUDIO } from "./Studio.tsx";
@@ -101,10 +101,13 @@ export default function Shooting({ engine, shoot, sections }: { engine: Engine; 
   const state = useSyncExternalStore(shoot.subscribe, shoot.getSnapshot);
   const [hovered, setHovered] = useState<Touch | null>(null);
   const [open, setOpen] = useState(() => window.innerWidth > 760);
+  const [peek, setPeek] = useState<FilmId>();
   const tip = useRef<HTMLDivElement>(null);
   const { busy, film, showing, looking } = state;
   const locked = !!busy;
   const scene = SCENE[state.scene];
+  const shown = peek ?? state.film;
+  const about = shown && FILM[shown];
   const frame = state.counter < 2 ? "S" : state.counter - 1;
   const hover = useCallback((touch: Touch | null) => setHovered(touch), []);
 
@@ -152,12 +155,15 @@ export default function Shooting({ engine, shoot, sections }: { engine: Engine; 
           <div className={styles.panel}>
             <section>
               <h2>Film</h2>
-              {FILMS.map(item => (
-                <button key={item.id} type="button" className={`${shared.button} ${styles.film}`} disabled={locked || film === item.id} aria-pressed={film === item.id} onClick={() => { if (window.innerWidth <= 760) setOpen(false); void shoot.load(item.id); }}>
-                  <Cassette film={item} />
-                  <span><strong>{item.name}</strong><small>{film === item.id ? "In the camera" : item.about}</small></span>
-                </button>
-              ))}
+              <div className={styles.films}>
+                {FILMS.map(item => (
+                  <button key={item.id} type="button" className={shared.button} disabled={locked || film === item.id} aria-label={`${item.name}. ${item.about}`} aria-pressed={film === item.id} onPointerEnter={() => setPeek(item.id)} onPointerLeave={() => setPeek(undefined)} onFocus={() => setPeek(item.id)} onBlur={() => setPeek(undefined)} onClick={() => { if (window.innerWidth <= 760) setOpen(false); void shoot.load(item.id); }}>
+                    <Cassette film={item} />
+                    {item.short}
+                  </button>
+                ))}
+              </div>
+              <p className={styles.about}>{about ? <><strong>{about.name}</strong><br />{about.about}</> : "From slow and fine to fast and coarse."}</p>
               {film && <button type="button" className={shared.button} disabled={locked} onClick={() => { if (window.innerWidth <= 760) setOpen(false); void shoot.unload(); }}>Rewind and take it out</button>}
               <div className={styles.pair}>{dial("iso")}{!looking && dial("compensation")}</div>
               {film && state.iso !== FILM[film].iso && <p className={styles.hint}>The film is {FILM[film].iso}, so photos come out {state.iso > FILM[film].iso ? "darker" : "brighter"} in A and S.</p>}
@@ -168,7 +174,7 @@ export default function Shooting({ engine, shoot, sections }: { engine: Engine; 
               <div className={styles.scenes}>
                 {SCENES.map(item => (
                   <button key={item.id} type="button" disabled={locked} aria-pressed={state.scene === item.id} onClick={() => shoot.set({ scene: item.id })}>
-                    <i style={{ backgroundImage: `url(${item.src})` }} aria-hidden="true" />
+                    <i style={{ backgroundImage: `url(${item.small})` }} aria-hidden="true" />
                     <span>{item.name}<small>{item.light}</small></span>
                   </button>
                 ))}

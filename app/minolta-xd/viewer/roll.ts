@@ -58,7 +58,7 @@ export class Roll {
         ctx.fillStyle = ink;
         ctx.textAlign = "center";
         ctx.font = '700 88px "Avenir Next", "Helvetica Neue", Arial, sans-serif';
-        ctx.fillText(film.label.replace(/ \d+$/, ""), 0, -80);
+        ctx.fillText(film.label.replace(/ \d+$/, ""), 0, -80, 380);
         ctx.font = '700 150px "Avenir Next", "Helvetica Neue", Arial, sans-serif';
         ctx.fillText(String(film.iso), 0, 70);
         ctx.fillStyle = "#fff";
