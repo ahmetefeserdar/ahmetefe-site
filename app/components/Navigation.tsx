@@ -117,6 +117,9 @@ export default function Navigation({ children }: { children: ReactNode }) {
                 </button>
                 <div id="photo-links" className={styles.shortcuts} data-open={open === "photos"}>
                   {go("portfolio", { "aria-current": !page && active === "portfolio" ? "location" : undefined, children: "Portfolio" })}
+                  {go("collections", { children: "Collections" })}
+                  {go("film", { children: "Film journal" })}
+                  {go("map", { children: "Photo map" })}
                   {go("gear", { "aria-current": !page && active === "gear" ? "location" : undefined, children: "Gear" })}
                 </div>
               </>}

@@ -52,3 +52,7 @@
   .thumbnail img { max-width: 56px; max-height: 50px; }
   .camera { min-height: 56px; }
 }
+
+.link { display: inline-block; padding-block: 5px; margin-block: -5px; }
+.link span { font-size: 13px; color: var(--accent-text); }
+.link:hover { color: var(--accent-text); }

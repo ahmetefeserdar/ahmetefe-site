@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" role="img" aria-label="Kodak PORTRA 800">
+  <defs>
+    <linearGradient id="metal"><stop stop-color="#121214"/><stop offset=".16" stop-color="#626165"/><stop offset=".29" stop-color="#242424"/><stop offset=".83" stop-color="#080809"/><stop offset="1" stop-color="#464544"/></linearGradient>
+    <linearGradient id="curve"><stop stop-opacity=".42"/><stop offset=".25" stop-color="white" stop-opacity=".09"/><stop offset=".45" stop-color="white" stop-opacity="0"/><stop offset=".78" stop-opacity=".09"/><stop offset=".98" stop-opacity=".48"/></linearGradient>
+  </defs>
+  <path fill="#30201c" d="M92 33h23v91H92z"/>
+  <rect x="42" y="4" width="30" height="24" rx="3" fill="url(#metal)"/>
+  <ellipse cx="57" cy="5" rx="15" ry="3" fill="#383839"/><ellipse cx="57" cy="5" rx="10" ry="2" fill="#111"/>
+  <path fill="url(#metal)" d="M9 24Q13 12 105 21L105 139Q59 151 9 139Z"/>
+  <rect x="99" y="21" width="10" height="118" rx="2" fill="url(#metal)"/>
+  <clipPath id="body"><path d="M11 27Q54 34 100 27V132Q55 142 11 132Z"/></clipPath>
+  <g clip-path="url(#body)" text-anchor="middle">
+    <path fill="#ffb91e" d="M9 23h94v116H9z"/>
+    <path fill="#635bc1" d="M9 58Q55 64 103 58V140H9Z"/>
+    <g font-family="Arial, Helvetica, sans-serif">
+      <text x="55" y="47" fill="#d91411" font-weight="bold" letter-spacing="-1.2" font-size="19">Kodak</text>
+      <text x="55" y="57" fill="#201c1b" font-size="9.5" letter-spacing=".4">Professional</text>
+      <text x="55" y="85" font-size="24" font-weight="bold" letter-spacing="-1" fill="white">Portra</text>
+      <text x="55" y="111" font-size="27" font-weight="bold" letter-spacing="-.8" fill="white">800</text>
+      <text x="55" y="130" font-size="7.5" letter-spacing="1" fill="white">135 · C-41</text>
+    </g>
+    <path fill="url(#curve)" d="M10 18h91v121H10z"/>
+  </g>
+  <path d="M9 22Q54 30 105 22M9 137Q55 148 105 137" stroke="#777" stroke-width="1.2" fill="none"/>
+</svg>
