@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { blurOnFilm, advice, expose, litMark, litMarks, SPEED_SCALE, APERTURE_SCALE, stopsFor, type Settings } from "../../app/minolta-xd/viewer/exposure.ts";
+import { blurOnFilm, shakeOnFilm, advice, expose, litMark, litMarks, SPEED_SCALE, APERTURE_SCALE, stopsFor, type Settings } from "../../app/minolta-xd/viewer/exposure.ts";
 
 const base: Settings = { mode: "A", speed: 125, aperture: 8, iso: 100, compensation: 0 };
 const near = (a: number, b: number, off = 0.02) => assert.ok(Math.abs(Math.log2(a / b)) < off, `${a} is not ${b}`);
@@ -64,6 +64,14 @@ test("every automatic exposure within range comes out normal", () => {
 test("blur falls to nothing in focus and grows with the aperture", () => {
   assert.equal(blurOnFilm(15, 15, 1.4), 0);
   assert.ok(blurOnFilm(Infinity, 3, 1.4) > blurOnFilm(Infinity, 3, 8) * 5);
+});
+
+test("hand shake is invisible at 1/60 s, shows at 1/2 s and is announced", () => {
+  assert.ok(shakeOnFilm(1 / 60) <= 0.003);
+  assert.ok(shakeOnFilm(1 / 2) > 0.02 && shakeOnFilm(1 / 2) < 0.05);
+  assert.ok(shakeOnFilm(60) <= 0.12);
+  assert.match(advice({ ...base, mode: "M", speed: 2 }, 13), /hands will blur/);
+  assert.doesNotMatch(advice({ ...base, mode: "M", speed: 60 }, 13), /hands/);
 });
 
 test("two lights glow halfway between figures, one on a figure, none past the ends", () => {

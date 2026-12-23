@@ -1,5 +1,5 @@
 // The two films, the two scenes, and how a negative becomes a scan.
-import { blurOnFilm, centreWeighted } from "./exposure.ts";
+import { blurOnFilm, centreWeighted, shakeOnFilm } from "./exposure.ts";
 
 export type FilmId = "gold" | "hp5";
 export type Film = {
@@ -109,10 +109,10 @@ export function develop(picture: Picture, shot: Shot): Developed {
   const gain = (0.18 / metered) * 2 ** shot.stops;
   for (let i = 0; i < count; i++) for (let c = 0; c < 3; c++) light[i * 3 + c] = LINEAR[pixels[i * 4 + c]] * gain;
 
-  // Focus blur, then the shake of a hand held camera below 1/60 s.
+  // Focus blur, then the shake of a hand held camera, mostly sideways.
   const perCm = width / 3.6;
   const soft = Math.min(60, (blurOnFilm(scene.distance, shot.focus, shot.aperture) * perCm) / 2);
-  const shake = Math.min(26, Math.max(0, shot.seconds * 60 - 1) * 1.1);
+  const shake = (shakeOnFilm(shot.seconds) * perCm) / 2;
   if (soft > 0.7 || shake > 0.7) light = blur(light, width, height, Math.hypot(soft, shake), Math.hypot(soft, shake * 0.35));
 
   if (!film.color) for (let i = 0; i < count; i++) {
