@@ -49,7 +49,7 @@ function GearLink({ gear }: { gear: Gear }) {
   const frames = photos.filter(p => p.camera === name || p.lens === name);
   if (!frames.length) return gear.name;
   return <a className={styles.link} href={"#gear/" + encodeURIComponent(name)}
-    aria-label={`${gear.name}, view ${frames.length} photographs`}>{gear.name} <span aria-hidden="true">↗</span></a>;
+    aria-label={`${gear.name}, view ${frames.length} ${frames.length === 1 ? "photo" : "photos"}`}>{gear.name} <span>{frames.length} {frames.length === 1 ? "photo" : "photos"}</span></a>;
 }
 
 function GearItem({ gear }: { gear: Gear }) {

@@ -54,5 +54,5 @@
 }
 
 .link { display: inline-block; padding-block: 5px; margin-block: -5px; }
-.link span { font-size: 13px; color: var(--accent-text); }
-.link:hover { color: var(--accent-text); }
+.link span { margin-left: 6px; color: var(--muted); font-size: 13px; font-weight: 400; letter-spacing: 0; white-space: nowrap; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.link:hover, .link:hover span { color: var(--accent-text); text-decoration-color: currentColor; }
