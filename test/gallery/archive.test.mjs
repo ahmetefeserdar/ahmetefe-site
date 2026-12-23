@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { photoPlaces, project } from "../app/photoPlaces.ts";
-import { buildArchive, photos, rolls } from "../app/photos.ts";
-import { archiveStats } from "../app/archiveStats.ts";
+import { photoPlaces, project } from "../../app/data/photoPlaces.ts";
+import { buildArchive, photos, rolls } from "../../app/data/photos.ts";
+import { archiveStats } from "../../app/data/archiveStats.ts";
 
 test("physical cartridges and trips are independent of shooting dates", () => {
   const film = rolls.find(r => r.id === "01").cover;

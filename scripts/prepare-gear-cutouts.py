@@ -3,8 +3,9 @@
 Every cutout is resampled to one shared physical scale (PX_PER_MM) and cropped
 exactly to its own silhouette, so the files themselves carry the true relative
 sizes: the A7C body really is about three times the width of the 40mm lens. The
-full-size cutouts preserve those proportions. Small WebP derivatives in icons/
-fit each item independently into a 144px box for the compact gear list.
+full-size cutouts preserve those proportions and stay in assets/, unpublished.
+Small WebP derivatives in public/gear/icons/ fit each item independently into a
+144px box for the compact gear list.
 
 Each entry anchors the object against a measured dimension of the real product.
 """
@@ -16,6 +17,7 @@ from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parents[1] / "public" / "gear"
 SOURCES = Path(__file__).resolve().parents[1] / "assets" / "gear"
+CUTOUTS = SOURCES / "cutouts"
 # Chosen so no cutout is meaningfully upscaled past its source resolution while
 # still covering the widest object at 2x on screen.
 PX_PER_MM = 4.6
@@ -85,7 +87,8 @@ for name, spec in KIT.items():
         scale = spec["mm_h"] * PX_PER_MM / picture.height
     picture = picture.resize((max(1, round(picture.width * scale)), max(1, round(picture.height * scale))), Image.Resampling.LANCZOS)
 
-    destination = ROOT / f"{name}-cutout.png"
+    CUTOUTS.mkdir(exist_ok=True)
+    destination = CUTOUTS / f"{name}-cutout.png"
     picture.save(destination, optimize=True)
     icon = picture.copy()
     icon.thumbnail((144, 144), Image.Resampling.LANCZOS)

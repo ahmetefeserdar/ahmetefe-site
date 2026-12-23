@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useLayoutEffect, useRef, useState, type PointerEvent, type KeyboardEvent } from "react";
-import type { Photo } from "../photos";
+import type { Photo } from "../data/photos";
 import FilmStock from "./FilmStock";
 import CopyLink from "./CopyLink";
 import styles from "./Lightbox.module.css";

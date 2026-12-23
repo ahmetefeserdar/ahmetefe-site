@@ -1,8 +1,8 @@
 import Image from "next/image";
 import { useState } from "react";
-import { collections } from "../photos";
-import { maps, photoPlaces, project, type Place } from "../photoPlaces";
-import frameLoader from "../frame-loader";
+import { collections } from "../data/photos";
+import { maps, photoPlaces, project, type Place } from "../data/photoPlaces";
+import frameLoader from "../lib/frame-loader";
 import styles from "./Gallery.module.css";
 
 const stops = (Object.keys(photoPlaces) as Place[]).filter(key =>

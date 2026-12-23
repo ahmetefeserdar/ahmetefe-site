@@ -4,18 +4,20 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { CSSProperties, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-import { photos, orderedPhotos, profileFrames, type Photo } from "../photos";
-import frameLoader from "../frame-loader";
+import { photos, orderedPhotos, profileFrames, type Photo } from "../data/photos";
+import frameLoader from "../lib/frame-loader";
+import { WARM_KELVIN, hslLuminance, kelvinTint, readableLightness } from "../lib/color";
 import SensorField from "./SensorField";
 import Navigation from "./Navigation";
 import ThemeToggle from "./ThemeToggle";
 import MergeEnergy from "./MergeEnergy";
-import { frameKey, go, useArchive } from "./archiveLinks";
+import { frameKey, go, useArchive } from "../lib/archiveLinks";
 import Gallery from "./Gallery";
 import contact from "./Contact.module.css";
 import GearDisplay from "./GearDisplay";
 import LensesProject from "./LensesProject";
 import Journey from "./Journey";
+import ColorLab from "./ColorLab";
 import quoteStyles from "./ProfileQuote.module.css";
 
 const Lightbox = dynamic(() => import("./Lightbox"), { ssr: false });
@@ -46,147 +48,6 @@ const visitPhoto = typeof window === "undefined" ? null : chooseProfilePhoto();
 const subscribeToVisit = () => () => {};
 const readVisitPhoto = () => visitPhoto;
 const serverPhoto = () => null;
-
-// WCAG relative luminance of an hsl() colour, so the palette can be checked
-// against the paper before it reaches the page.
-function hslLuminance(hue: number, saturation: number, lightness: number) {
-  const chroma = (saturation / 100) * Math.min(lightness / 100, 1 - lightness / 100);
-  const channel = (offset: number) => {
-    const k = (offset + hue / 30) % 12;
-    const value = lightness / 100 - chroma * Math.max(-1, Math.min(k - 3, 9 - k, 1));
-    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel(0) + 0.7152 * channel(8) + 0.0722 * channel(4);
-}
-
-// The lightest — so the most vivid — lightness that still clears `target`
-// against the paper. Amber and Forest at full brightness reach barely 1.5:1
-// unaided, which is why the accent is graded rather than used raw for text.
-function readableLightness(hue: number, saturation: number, paperLuminance: number, target: number) {
-  let low = 0;
-  let high = 100;
-  for (let step = 0; step < 18; step += 1) {
-    const mid = (low + high) / 2;
-    if ((paperLuminance + 0.05) / (hslLuminance(hue, saturation, mid) + 0.05) >= target) low = mid;
-    else high = mid;
-  }
-  return Math.floor(low);
-}
-
-// Paper white balance, in Kelvin. The simple mode offers two presets; the
-// precision modes expose the whole range.
-const WARM_KELVIN = 3200;
-const COOL_KELVIN = 5600;
-const MIN_KELVIN = 2700;
-const MAX_KELVIN = 6500;
-
-// Signed tint strength: 1 at 3200K (the original warm paper), 0 at a neutral
-// 5000K, and negative towards daylight, reaching -1 at 6500K.
-const kelvinTint = (kelvin: number) => kelvin <= 5000 ? (5000 - kelvin) / 1800 : -(kelvin - 5000) / 1500;
-
-// Range inputs paint their track from --track, a gradient that shows what the
-// slider changes (see the shared slider styles in globals.css).
-const hueTrack = { "--track": "linear-gradient(90deg, hsl(0 75% 56%), hsl(60 80% 52%), hsl(120 55% 45%), hsl(180 60% 45%), hsl(240 65% 62%), hsl(300 60% 56%), hsl(360 75% 56%))" } as CSSProperties;
-const chromaTrack = (hue: number) => ({ "--track": `linear-gradient(90deg, hsl(${hue} 0% 60%), hsl(${hue} 95% 52%))` } as CSSProperties);
-const exposureTrack = { "--track": "linear-gradient(90deg, hsl(40 8% 24%), hsl(42 28% 94%))" } as CSSProperties;
-const kelvinTrack = { "--track": "linear-gradient(90deg, #f59a4a, #ffc98f 30%, #fbecdc 60%, #e6edf7 82%, #c9daf2)" } as CSSProperties;
-
-function ColorLab({
-  hue,
-  chroma,
-  light,
-  kelvin,
-  setHue,
-  setChroma,
-  setLight,
-  setGamut,
-  setKelvin,
-}: {
-  hue: number;
-  chroma: number;
-  light: number;
-  kelvin: number;
-  setHue: (value: number) => void;
-  setChroma: (value: number) => void;
-  setLight: (value: number) => void;
-  setGamut: (value: "P3" | "sRGB") => void;
-  setKelvin: (value: number) => void;
-}) {
-  const [mode, setMode] = useState<"Simple" | "P3" | "sRGB">("Simple");
-  const exposure = `${light > 58 ? "+" : ""}${((light - 58) / 10).toFixed(1)} EV`;
-  const palettes = [
-    { name: "Terracotta", hue: 12, chroma: 88 },
-    { name: "Amber", hue: 36, chroma: 78 },
-    { name: "Forest", hue: 150, chroma: 48 },
-    { name: "Ocean", hue: 202, chroma: 72 },
-    { name: "Violet", hue: 265, chroma: 58 },
-    { name: "Rose", hue: 338, chroma: 64 },
-  ];
-  return (
-    <>
-      <button className={quoteStyles.palette} type="button" popoverTarget="color-lab-body" aria-label="Adjust page colours" title="Adjust page colours">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-          <circle cx="12" cy="8" r="6" /><circle cx="8" cy="15" r="6" /><circle cx="16" cy="15" r="6" />
-        </svg>
-      </button>
-      <div popover="auto" className={`color-lab lab-open ${quoteStyles.panel}`} id="color-lab-body" role="group" aria-label="Page colours">
-      <button className="lab-head" type="button" popoverTarget="color-lab-body" popoverTargetAction="hide" aria-label="Close page colours">
-        <span className="eyebrow">Grade this page</span>
-        <span className="live-swatch" aria-hidden="true" />
-      </button>
-      <div className="lab-body">
-      <div className="gamut-switch color-mode-switch" aria-label="Site color character">
-        {(["Simple", "P3", "sRGB"] as const).map((item) => (
-          <button
-            key={item}
-            type="button"
-            className={mode === item ? "active" : ""}
-            onClick={() => { setMode(item); setGamut(item === "Simple" ? "P3" : item); }}
-            aria-pressed={mode === item}
-          >
-            {item === "Simple" ? "Simple" : item === "P3" ? "Vivid / P3" : "Quiet / sRGB"}
-          </button>
-        ))}
-      </div>
-
-      {mode === "Simple" ? <div className="simple-color-controls">
-        <p>Pick an accent</p>
-        <div className="palette-options" role="group" aria-label="Accent palette">{palettes.map(palette => <button key={palette.name} type="button" aria-pressed={hue === palette.hue && chroma === palette.chroma} onClick={() => { setHue(palette.hue); setChroma(palette.chroma); }}><span style={{ background: `hsl(${palette.hue} ${palette.chroma}% 58%)` }} aria-hidden="true" /><span>{palette.name}</span></button>)}</div>
-        <label className="simple-brightness"><span>Page brightness</span><input aria-label="Page brightness" type="range" min="42" max="72" value={light} style={exposureTrack} onChange={event => setLight(Number(event.target.value))} /></label>
-        <div className="lab-tone">
-          <span id="page-tone-label">Page tone</span>
-          <div className="tone-switch" role="group" aria-labelledby="page-tone-label">
-            {([["Warm", WARM_KELVIN], ["Cool", COOL_KELVIN]] as const).map(([label, value]) => (
-              <button key={label} type="button" aria-pressed={kelvin === value} onClick={() => setKelvin(value)} title={`${label} paper · ${value}K`}>{label}</button>
-            ))}
-          </div>
-        </div>
-        <button className="reset-palette" type="button" onClick={() => { setHue(12); setChroma(88); setLight(58); setKelvin(WARM_KELVIN); }}>Reset to original <span aria-hidden="true">↺</span></button>
-      </div> : <div className="lab-controls">
-        <label>
-          <span><b>Accent hue</b><em>{hue}°</em></span>
-          <input aria-label="Accent hue" type="range" min="0" max="360" value={hue} style={hueTrack} onChange={(event) => setHue(Number(event.target.value))} />
-        </label>
-        <label>
-          <span><b>Accent chroma</b><em>{chroma}%</em></span>
-          <input aria-label="Accent chroma" type="range" min="0" max="100" value={chroma} style={chromaTrack(hue)} onChange={(event) => setChroma(Number(event.target.value))} />
-        </label>
-        <label>
-          <span><b>Exposure</b><em>{exposure}</em></span>
-          <input aria-label="Site exposure" type="range" min="42" max="72" value={light} style={exposureTrack} onChange={(event) => setLight(Number(event.target.value))} />
-        </label>
-        <label>
-          <span><b>White balance</b><em>{kelvin}K</em></span>
-          <input aria-label="Paper white balance in Kelvin" type="range" min={MIN_KELVIN} max={MAX_KELVIN} step="100" value={kelvin} style={kelvinTrack} onChange={(event) => setKelvin(Number(event.target.value))} />
-        </label>
-      </div>}
-
-      <p className="lab-readout">{mode === "Simple" ? "Your palette, across the page. Photos stay original." : <>H {hue}° · C {chroma} · {exposure} · {kelvin}K</>}</p>
-      </div>
-    </div>
-    </>
-  );
-}
 
 export default function Portfolio() {
   const initialPhoto = useSyncExternalStore(subscribeToVisit, readVisitPhoto, serverPhoto);
