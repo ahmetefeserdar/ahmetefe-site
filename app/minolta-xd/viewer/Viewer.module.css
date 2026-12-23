@@ -1,38 +1,39 @@
-/* The look both sections share, taken from the website:
+/* The look both sections share. Colours come from the site, in its light and dark themes:
    paper for every surface, ink for what is selected, rust only for the next thing to press,
    black only for the camera's own dials. Titles are serif, everything else is sans. */
 .viewer {
-  --paper: #f3efe7;
-  --ink: #171713;
-  --muted: #625f57;
-  --line: rgba(23, 23, 19, .16);
-  --accent: #ef6645;
-  --accent-text: #a83a1c;
-  --hover: rgba(23, 23, 19, .06);
+  --desk: #cfc6b7;
+  --press: var(--accent-text);
+  --hover: color-mix(in srgb, var(--ink) 7%, transparent);
   --dark: #12110f;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --small: 13px;
   --round: 8px;
   --round-card: 12px;
   --lift: 0 1px 5px rgba(23, 23, 19, .16);
   --lift-card: 0 10px 36px rgba(23, 23, 19, .24);
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   height: 100%;
   overflow: hidden;
-  color-scheme: light;
   color: var(--ink);
-  background: #cfc6b7;
+  background: var(--desk);
   font: 15px/1.45 "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
+}
+html[data-theme="dark"] .viewer {
+  --desk: #564c44;
+  --press: hsl(12 74% 42%);
+  --lift: 0 0 0 1px var(--line), 0 1px 5px rgba(0, 0, 0, .4);
+  --lift-card: 0 0 0 1px var(--line), 0 10px 36px rgba(0, 0, 0, .5);
 }
 .viewer[data-list="true"] { grid-template-columns: 272px minmax(0, 1fr); }
 .viewer button { border: 0; border-radius: var(--round); padding: 8px 12px; color: inherit; background: none; font: inherit; cursor: pointer; }
 .viewer button:disabled { cursor: default; opacity: .5; }
 .viewer .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); }
 .viewer .button:hover:not(:disabled) { background: var(--hover); }
-.viewer .primary { border-color: transparent; color: #fff; background: var(--accent-text); font-weight: 600; }
-.viewer .primary:hover:not(:disabled) { background: #8f2f15; }
-.viewer button:focus-visible, .home:focus-visible, .card summary:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+.viewer .primary { border-color: transparent; color: #fff; background: var(--press); font-weight: 600; }
+.viewer .primary:hover:not(:disabled) { background: color-mix(in srgb, var(--press) 86%, #000); }
+.viewer button:focus-visible, .card summary:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }
 
 .list { display: flex; min-height: 0; flex-direction: column; border-right: 1px solid var(--line); background: var(--paper); }
 .list header { padding: 22px 20px 14px; }
@@ -45,23 +46,22 @@
 .groups li button { display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 8px; padding: 5px 12px; text-align: left; }
 .groups li button[data-out="true"] { color: var(--muted); }
 .groups li button[data-lit="true"], .groups li button:hover:not(:disabled) { background: rgba(239, 102, 69, .16); }
-.groups li button[aria-pressed="true"] { color: #fff; background: var(--ink); }
+.groups li button[aria-pressed="true"] { color: var(--paper); background: var(--ink); }
 .groups small { flex: none; font-size: var(--small); }
 .list footer { display: grid; gap: 6px; padding: 12px; border-top: 1px solid var(--line); }
 
 .stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
 .tip { position: absolute; top: 0; left: 0; z-index: 2; padding: 4px 9px; border-radius: var(--round); color: #fff; background: rgba(23, 23, 19, .9); font-size: var(--small); white-space: nowrap; pointer-events: none; }
 /* The bar along the top: loose pieces of the same height. */
-.home, .toggle, .views, .sections, .corner { position: absolute; top: 16px; z-index: 2; height: 38px; border-radius: var(--round); background: var(--paper) !important; box-shadow: var(--lift); }
-.home { left: 16px; display: grid; place-items: center; width: 38px; color: var(--ink); }
-.toggle { left: 62px; }
+.toggle, .views, .sections, .corner { position: absolute; top: 16px; z-index: 2; height: 38px; border-radius: var(--round); background: var(--paper) !important; box-shadow: var(--lift); }
+.toggle { left: 16px; }
 .views, .corner { right: 16px; }
 .corner { display: flex; align-items: center; gap: 9px; padding: 0 12px; cursor: pointer; }
 .views, .sections { display: flex; padding: 3px; }
 .viewer .views button, .viewer .sections button { padding: 0 13px; border-radius: 6px; }
 .viewer .views button:hover:not([aria-pressed="true"]), .viewer .sections button:hover:not([aria-pressed="true"]) { background: var(--hover); }
 .sections { left: 50%; transform: translateX(-50%); }
-.viewer .sections button[aria-pressed="true"], .viewer .views button[aria-pressed="true"], .viewer .actions button[aria-pressed="true"] { color: #fff; background: var(--ink); }
+.viewer .sections button[aria-pressed="true"], .viewer .views button[aria-pressed="true"], .viewer .actions button[aria-pressed="true"] { color: var(--paper); background: var(--ink); }
 
 .card { position: absolute; bottom: 24px; left: 50%; width: min(400px, calc(100% - 32px)); padding: 18px 20px; transform: translateX(-50%); border-radius: var(--round-card); background: var(--paper); box-shadow: var(--lift-card); }
 .card h2 { margin: 0 0 4px; font: 500 22px/1.2 var(--serif); }
@@ -80,10 +80,7 @@
 .card progress::-moz-progress-bar { background: var(--accent); }
 
 @media (max-width: 760px) {
-  .home { top: 64px; width: 34px; }
-  .toggle { left: 16px; }
-  .sections { top: 64px; left: 56px; transform: none; }
-  .viewer .sections button { padding: 0 8px; }
+  .sections { top: 64px; left: 16px; transform: none; }
   .viewer[data-list="true"] { grid-template-columns: minmax(0, 1fr); }
   .list { position: absolute; inset: 112px 12px 12px; z-index: 3; border: 0; border-radius: var(--round-card); box-shadow: var(--lift-card); }
   .groups li button { padding: 9px 12px; }

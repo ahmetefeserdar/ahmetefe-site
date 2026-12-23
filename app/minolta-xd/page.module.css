@@ -1,0 +1,18 @@
+/* The site's default colours. The homepage works these out from its palette control. */
+.shell {
+  --header: 72px;
+  --accent: hsl(12 88% 58%);
+  --accent-soft: hsl(12 64% 85%);
+  --accent-dark: hsl(12 78% 24%);
+  --accent-display: hsl(12 88% 54%);
+  --accent-text: hsl(12 88% 41%);
+  --muted: hsl(45 7% 40%);
+  --paper: hsl(42 24% 92%);
+  --ink: hsl(55 14% 14.3%);
+  --night-paper: hsl(26 17% 5%);
+  --night-ink: hsl(40 24% 93%);
+  --night-muted: hsl(36 11% 68%);
+  --night-line: hsl(34 40% 82% / .22);
+}
+.main { height: calc(100dvh - var(--header)); outline: none; }
+@media (max-width: 980px) { .shell { --header: 64px; } }

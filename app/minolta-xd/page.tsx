@@ -1,4 +1,7 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
+import Navigation from "../components/Navigation";
+import ThemeToggle from "../components/ThemeToggle";
+import styles from "./page.module.css";
 import MinoltaViewer from "./viewer/index.tsx";
 
 const title = "Minolta XD, taken apart | Ahmet Efe Serdar";
@@ -12,8 +15,13 @@ export const metadata: Metadata = {
   openGraph: { title, description, url: "/minolta-xd", siteName: "Ahmet Efe Serdar", type: "website", images },
   twitter: { card: "summary_large_image", title, description, images: ["/og.jpg"] },
 };
-export const viewport: Viewport = { themeColor: "#cfc6b7" };
 
 export default function MinoltaPage() {
-  return <main style={{ height: "100dvh", color: "#171713", background: "#cfc6b7" }}><MinoltaViewer /></main>;
+  return (
+    <div className={`site-shell ${styles.shell}`}>
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <Navigation><ThemeToggle /></Navigation>
+      <main id="main-content" className={styles.main} tabIndex={-1}><MinoltaViewer /></main>
+    </div>
+  );
 }

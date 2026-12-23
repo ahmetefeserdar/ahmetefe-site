@@ -1,10 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import CityPreview from "./CityPreview";
 import styles from "./Navigation.module.css";
 
+// Every entry is a section of the homepage, except those with a page of their own.
+// Those come last, behind a divider and with an arrow.
+const pages = ["minolta-xd"];
 const links = [
   ["profile", "Profile"],
   ["journey", "Journey"],
@@ -12,9 +17,12 @@ const links = [
   ["lenses-fyi", "lenses.fyi"],
   ["photography", "Photography"],
   ["contact", "Contact"],
+  ["minolta-xd", "Minolta XD"],
 ];
 
 export default function Navigation({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const page = pages.find(id => pathname.startsWith("/" + id));
   const [active, setActive] = useState("profile");
   const [open, setOpen] = useState<"menu" | "photos" | null>(null);
   const header = useRef<HTMLElement>(null);
@@ -68,24 +76,26 @@ export default function Navigation({ children }: { children: ReactNode }) {
     };
   }, [open]);
 
-  const primary = active === "portfolio" || active === "gear" ? "photography" : active;
+  const primary = page ?? (active === "portfolio" || active === "gear" ? "photography" : active);
+  const place = (id: string) => primary === id ? (page ? "page" : "location") : undefined;
+  const go = (id: string, props: ComponentProps<"a">) => page || pages.includes(id)
+    ? <Link {...props} href={pages.includes(id) ? "/" + id : "/#" + id} onClick={() => setOpen(null)} />
+    : <a {...props} href={"#" + id} onClick={() => setOpen(null)} />;
   return (
     <header className={styles.header} ref={header}>
       <div className={styles.row}>
-        <a className={styles.brand} href="#profile" aria-label="Ahmet Efe Serdar, home" onClick={() => setOpen(null)}>
+        {go("profile", { className: styles.brand, "aria-label": "Ahmet Efe Serdar, home", children: <>
           <Image src="/brand-mark.webp" alt="" width={76} height={43} loading="eager" unoptimized />
           <span>Ahmet Efe <em>Serdar.</em></span>
-        </a>
+        </> })}
         <button type="button" ref={menu} className={styles.menu} aria-expanded={open === "menu"}
           aria-controls="primary-navigation" onClick={() => setOpen(open ? null : "menu")}>
           {open === "menu" ? "Close" : "Menu"}<i aria-hidden="true" />
         </button>
         <nav id="primary-navigation" aria-label="Primary navigation" className={styles.links} data-open={open === "menu"}>
           {links.map(([id, label]) => (
-            <div className={styles.item} key={id}>
-              <a href={"#" + id} aria-current={primary === id ? "location" : undefined} onClick={() => setOpen(null)}>
-                {label}
-              </a>
+            <div className={styles.item} key={id} data-page={pages.includes(id) || undefined}>
+              {go(id, { "aria-current": place(id), children: pages.includes(id) ? <>{label}<span className={styles.arrow} aria-hidden="true">↗</span></> : label })}
               {id === "photography" && <>
                 <button ref={photos} className={styles.chevron} type="button" aria-label="Photography shortcuts"
                   aria-expanded={open === "photos"} aria-controls="photo-links"
@@ -95,8 +105,8 @@ export default function Navigation({ children }: { children: ReactNode }) {
                   </svg>
                 </button>
                 <div id="photo-links" className={styles.shortcuts} data-open={open === "photos"}>
-                  <a href="#portfolio" aria-current={active === "portfolio" ? "location" : undefined} onClick={() => setOpen(null)}>Portfolio</a>
-                  <a href="#gear" aria-current={active === "gear" ? "location" : undefined} onClick={() => setOpen(null)}>Gear</a>
+                  {go("portfolio", { "aria-current": !page && active === "portfolio" ? "location" : undefined, children: "Portfolio" })}
+                  {go("gear", { "aria-current": !page && active === "gear" ? "location" : undefined, children: "Gear" })}
                 </div>
               </>}
             </div>

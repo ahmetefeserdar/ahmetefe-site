@@ -2,6 +2,7 @@
 .control { display: grid; justify-items: center; gap: 4px; }
 .control > span { color: var(--muted); font-size: var(--small); line-height: 1.3; }
 .plate, .dial { display: grid; grid-auto-flow: column; align-items: stretch; height: 40px; border-radius: var(--round); color: #f1eee6; background: linear-gradient(#0c0c0b, #24231f 45%, #0f0f0d); box-shadow: inset 0 1px 3px #000, 0 1px 0 rgba(255, 255, 255, .13); }
+html[data-theme="dark"] :is(.plate, .dial) { outline: 1px solid var(--line); outline-offset: -1px; }
 
 .plate { grid-template-columns: repeat(3, minmax(40px, 1fr)); }
 .plate button { position: relative; padding: 0 0 5px !important; font: 700 18px "DIN Alternate", "Avenir Next", Arial, sans-serif !important; opacity: .62; }
