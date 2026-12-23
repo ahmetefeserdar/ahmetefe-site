@@ -1,0 +1,7 @@
+# Sent by Cloudflare Pages with every page. The site loads only its own files.
+# Inline scripts stay allowed: Next.js and Cloudflare's bot check both add them to a static page.
+# 'wasm-unsafe-eval' lets the Minolta XD page unpack its 3D model.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
