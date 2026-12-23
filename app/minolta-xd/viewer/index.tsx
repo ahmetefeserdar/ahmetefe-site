@@ -3,8 +3,9 @@
 import dynamic from "next/dynamic";
 import { preload } from "react-dom";
 
-// Compressed by hand, because the host does not compress 3D models. `pathname` is the same on the server.
-const MODELS = new URL("./xd.glb.gz", import.meta.url).pathname;
+// Compressed with gzip, because the host does not compress 3D models. It is not named .gz, since some
+// hosts unpack those on the way. `pathname` is the same on the server.
+const MODELS = new URL("./xd.glb.bin", import.meta.url).pathname;
 
 async function fetchModels() {
   const { ok, status, body } = await fetch(MODELS);
