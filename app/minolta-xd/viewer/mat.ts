@@ -53,7 +53,8 @@ export function buildMat() {
   const px = (x: number) => (x + MAT.width / 2) * scale;
   const pz = (z: number) => z * scale;
   const map = canvasTexture(MAT.width * scale, MAT.depth * scale, ctx => {
-    const font = (size: number, weight = 500) => (ctx.font = `${weight} ${size * scale}px "Avenir Next", "Helvetica Neue", Arial, sans-serif`);
+    const family = getComputedStyle(document.body).fontFamily;
+    const font = (size: number, weight = 500) => (ctx.font = `${weight} ${size * scale}px ${family}`);
     ctx.fillStyle = "#27434c";
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     ctx.strokeStyle = "rgba(255,255,255,.045)";

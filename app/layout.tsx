@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
+import { Albert_Sans, Alegreya } from "next/font/google";
 import "./globals.css";
+
+// Stand-ins for devices without Avenir Next and Iowan Old Style, which only Apple ships. They sit behind
+// those two in globals.css and are not preloaded, so Apple devices never download them.
+const sans = Albert_Sans({ subsets: ["latin"], variable: "--font-albert", preload: false });
+const serif = Alegreya({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-alegreya", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ahmetefe.dev"),
@@ -53,7 +59,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('portfolio-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}})()` }} /></head>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(profileJsonLd).replace(/</g, "\\u003c") }} />

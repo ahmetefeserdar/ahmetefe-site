@@ -9,6 +9,8 @@ import frameLoader from "../lib/frame-loader";
 import { WARM_KELVIN, hslLuminance, kelvinTint, readableLightness } from "../lib/color";
 import SensorField from "./SensorField";
 import Navigation from "./Navigation";
+import ArrowButton from "./ArrowButton";
+import { CopyIcon } from "./CopyLink";
 import ThemeToggle from "./ThemeToggle";
 import MergeEnergy from "./MergeEnergy";
 import { frameKey, go, useArchive } from "../lib/archiveLinks";
@@ -132,21 +134,22 @@ export default function Portfolio() {
     const paperHue = warm ? 42 : 205;
     const paperSaturation = (warm ? 24 : 20) * strength;
     // Grade the accent down only as far as legibility needs: 3:1 behind display
-    // type, 4.5:1 behind running text. A palette that already passes is left alone.
+    // type, 4.5:1 behind running text, with room for the slightly darker thesis
+    // background. A palette that already passes is left alone.
     const paperLuminance = hslLuminance(paperHue, paperSaturation, paperLight);
     const darkChroma = Math.max(28, accentChroma - 10);
-    const displayLight = Math.min(light, readableLightness(hue, accentChroma, paperLuminance, 3.05));
-    const textLight = Math.min(light, readableLightness(hue, accentChroma, paperLuminance, 4.6));
+    const displayLight = Math.min(light, readableLightness(hue, accentChroma, paperLuminance, 3.2));
+    const textLight = Math.min(light, readableLightness(hue, accentChroma, paperLuminance, 4.8));
     return {
       "--live-hue": hue,
       "--live-chroma": `${Math.max(30, chroma)}%`,
       "--live-light": `${light}%`,
       "--accent": `hsl(${hue} ${accentChroma}% ${light}%)`,
       "--accent-soft": `hsl(${hue} ${Math.max(24, accentChroma - 24)}% ${Math.min(94, light + 27)}%)`,
-      "--accent-dark": `hsl(${hue} ${darkChroma}% ${Math.min(Math.max(16, light - 34), readableLightness(hue, darkChroma, paperLuminance, 4.6))}%)`,
+      "--accent-dark": `hsl(${hue} ${darkChroma}% ${Math.min(Math.max(16, light - 34), readableLightness(hue, darkChroma, paperLuminance, 4.8))}%)`,
       "--accent-display": `hsl(${hue} ${accentChroma}% ${displayLight}%)`,
       "--accent-text": `hsl(${hue} ${accentChroma}% ${textLight}%)`,
-      "--muted": `hsl(45 7% ${readableLightness(45, 7, paperLuminance, 4.6)}%)`,
+      "--muted": `hsl(45 7% ${readableLightness(45, 7, paperLuminance, 4.8)}%)`,
       "--paper": `hsl(${paperHue} ${paperSaturation.toFixed(1)}% ${paperLight}%)`,
       "--ink": `hsl(${warm ? 55 : 202} ${(14 * strength).toFixed(1)}% ${Math.max(7, 18 - (light - 42) * 0.23)}%)`,
       // Near-black leaves almost no room for chroma, so the dark theme is lifted
@@ -222,7 +225,7 @@ export default function Portfolio() {
 
         <section className="thesis thesis-reflow" id="thesis">
           <div className="section-heading thesis-heading">
-            <div className="section-marker light"><span>03</span><p>Bachelor thesis</p></div>
+            <p className="section-marker">Bachelor thesis</p>
             <h2>Embroidery-aware<br /><em>segmentation.</em></h2>
             <p>Computational Design Lab, ETH Zürich · 2024–2025. Image segmentation for directionality-aware embroidery.</p>
           </div>
@@ -256,9 +259,7 @@ export default function Portfolio() {
                   exported as one LabelMe JSON per depth with automatic direction
                   hints for the downstream embroidery system of Liu et al.
                 </p>
-                <a className="text-link" href="https://github.com/ahmetefeserdar/Embroidery" target="_blank" rel="noreferrer">
-                  Explore the thesis on GitHub<span className="sr-only"> (opens in a new tab)</span>
-                </a>
+                <div className="thesis-link"><ArrowButton href="https://github.com/ahmetefeserdar/Embroidery">Explore the thesis on GitHub</ArrowButton></div>
               </div>
             </div>
           </div>
@@ -273,7 +274,7 @@ export default function Portfolio() {
 
         <section className="photography photo-room" id="photography">
           <div className="photography-head">
-            <div className="section-marker"><span>04</span><p>Photography</p></div>
+            <p className="section-marker">Photography</p>
             <div>
               <h2>My <em>photographs.</em></h2>
               <p>From the Jungfrau region to the streets of Zürich and Istanbul. I took these with my Sony A7C, iPhone and Minolta XD.</p>
@@ -290,14 +291,14 @@ export default function Portfolio() {
             <p className={contact.label}>Contact</p>
             <h2 id="contact-title">Get in <em>touch.</em></h2>
             <div className={contact.email}>
-              <a href="mailto:hello@ahmetefe.dev">hello@ahmetefe.dev</a>
-              <button type="button" onClick={copyEmail} aria-label="Copy email address">{emailCopied ? "Copied ✓" : "Copy"}</button>
+              <ArrowButton href="mailto:hello@ahmetefe.dev">hello@ahmetefe.dev</ArrowButton>
+              <button className="pill-chip" type="button" onClick={copyEmail} aria-label="Copy email address"><CopyIcon shape={emailCopied ? "done" : "text"} />{emailCopied ? "Copied" : "Copy"}</button>
               <span className="sr-only" role="status">{emailCopied ? "Email address copied" : ""}</span>
             </div>
           </div>
           <div className={contact.social}>
-            <a href="https://github.com/ahmetefeserdar" target="_blank" rel="noreferrer">GitHub<span className="sr-only"> (opens in a new tab)</span></a>
-            <a href="https://www.linkedin.com/in/ahmetefeserdar/" target="_blank" rel="noreferrer">LinkedIn<span className="sr-only"> (opens in a new tab)</span></a>
+            <ArrowButton look="outline" href="https://github.com/ahmetefeserdar">GitHub</ArrowButton>
+            <ArrowButton look="outline" href="https://www.linkedin.com/in/ahmetefeserdar/">LinkedIn</ArrowButton>
           </div>
         </section>
       </main>

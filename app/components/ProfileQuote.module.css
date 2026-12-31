@@ -15,7 +15,7 @@
 .profile :global(.sensor-static) { opacity: .032; }
 .intro { align-self: end; }
 .intro h1 {
-  font: 470 clamp(64px, 8.3vw, 122px)/.88 var(--font-geist-sans);
+  font: 500 clamp(64px, 8.3vw, 122px)/.88 var(--font-geist-sans);
   letter-spacing: -.074em;
   word-spacing: .025em;
   margin: 0 0 clamp(28px, 4.5vh, 56px);
@@ -40,7 +40,7 @@
   max-width: 49ch;
   margin-top: clamp(24px, 4vh, 46px);
   color: var(--muted);
-  font: 400 14px/1.7 var(--font-geist-sans);
+  font: 400 15px/1.7 var(--font-geist-sans);
   text-wrap: pretty;
 }
 .reflection p::before { content: "“"; }
@@ -85,7 +85,7 @@
   border: 1px solid var(--line);
   background: var(--paper);
   border-radius: 10px;
-  box-shadow: 0 14px 44px #2018061c;
+  box-shadow: var(--popup-shadow);
 }
 .panel:popover-open > :global(.lab-head) { min-height: 54px; align-items: center; }
 

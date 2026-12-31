@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState, type PointerEvent, type KeyboardEven
 import type { Photo } from "../data/photos";
 import FilmStock from "./FilmStock";
 import CopyLink from "./CopyLink";
+import { RoundButton } from "./ArrowButton";
 import styles from "./Lightbox.module.css";
 
 type Props = {
@@ -151,9 +152,9 @@ export default function Lightbox({ photo, position, total, onClose, onNavigate }
     <dialog ref={dialog} className={styles.viewer} aria-label="Photo viewer" onCancel={event => { event.preventDefault(); close(); }} onKeyDown={keyboard}>
       <div className={styles.bar}>
         <div>
-          <button onClick={() => navigate(-1)} aria-label="Previous photograph" aria-keyshortcuts="ArrowLeft">←</button>
+          <RoundButton arrow="left" onClick={() => navigate(-1)} label="Previous photograph" shortcut="ArrowLeft" />
           <span aria-live="polite">{position} / {total}</span>
-          <button onClick={() => navigate(1)} aria-label="Next photograph" aria-keyshortcuts="ArrowRight">→</button>
+          <RoundButton arrow="right" onClick={() => navigate(1)} label="Next photograph" shortcut="ArrowRight" />
         </div>
         <div>
           <button className={styles.toggle} aria-controls="photo-details" aria-expanded={details} aria-keyshortcuts="I"
@@ -191,7 +192,7 @@ export default function Lightbox({ photo, position, total, onClose, onNavigate }
         </div>
       </div>
       <div className={styles.bar}>
-        <div><small className={styles.credit}>© Ahmet Efe Serdar</small><CopyLink key={photo.src} className={styles.toggle} /></div>
+        <div><small className={styles.credit}>© Ahmet Efe Serdar</small><CopyLink key={photo.src} className={`${styles.toggle} ${styles.copy}`} /></div>
         <div>
           <button aria-label="Zoom out" onClick={() => transform(1 / 1.5)} disabled={view.scale === 1}>−</button>
           <button className={styles.reset} aria-label="Reset zoom" onClick={() => setView(fit)}>{Math.round(view.scale * 100)}%</button>

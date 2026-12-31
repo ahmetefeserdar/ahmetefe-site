@@ -1,0 +1,98 @@
+/* The body uses ink and paper, so it follows the theme and stays readable with
+   every palette in the colour lab. Only the disc takes the accent. */
+.button {
+  /* Damped springs, sampled: ratio .9 for the press, .7 for the arrow. */
+  --press: 146ms linear(0, .032, .108, .207, .313, .419, .518, .606, .683, .749, .804, .849, .886, .915, .937, .955, .968, .978, .986, .991, 1);
+  --slide: 264ms linear(0, .052, .174, .328, .486, .633, .757, .857, .932, .984, 1.018, 1.037, 1.045, 1.046, 1.042, 1.035, 1.028, 1.021, 1.014, 1.009, 1);
+  --from: -36px 0;
+  --to: 36px 0;
+  display: inline-flex;
+  width: fit-content;
+  height: 48px;
+  align-items: center;
+  gap: 14px;
+  padding: 0 6px 0 24px;
+  border-radius: 24px;
+  color: var(--paper);
+  background: var(--ink);
+  font: 500 15px/1.25 var(--font-geist-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: scale var(--press), background-color 120ms ease-out;
+}
+.button[data-arrow="external"] { --from: -36px 36px; --to: 36px -36px; }
+.button[data-arrow="left"] { --from: 36px 0; --to: -36px 0; }
+.button[data-arrow="down"] { --from: 0 -36px; --to: 0 36px; }
+.button[data-arrow="up"] { --from: 0 36px; --to: 0 -36px; }
+/* Centre on the capitals, not on the line box. */
+.label { text-box: trim-both cap alphabetic; }
+/* 6px inside the pill on three sides, so the two curves are concentric. */
+.disc {
+  position: relative;
+  overflow: hidden;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 18px;
+  /* Dark arrow on a light accent, white on a dark one. */
+  color: #171713;
+  color: oklch(from var(--accent) clamp(.2, (.58 - l) * 1000, 1) 0 h);
+  background: var(--accent);
+}
+.disc svg {
+  position: absolute;
+  inset: 0;
+  width: 18px;
+  height: 18px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate var(--slide);
+}
+.disc svg:first-child { translate: var(--from); }
+/* Outline is for secondary actions, small for links inside content. */
+.button:is([data-look="outline"], [data-look="small"], [data-look="back"]) {
+  color: var(--ink);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.button:is([data-look="outline"], [data-look="back"]) .disc { color: inherit; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.button:is([data-look="small"], [data-look="back"]) { position: relative; height: 36px; gap: 10px; padding: 0 5px 0 16px; border-radius: 18px; font-size: 13px; }
+/* Keeps the touch target at 44px. */
+.button:is([data-look="small"], [data-look="back"])::after { content: ""; position: absolute; inset: -4px 0; }
+.button:is([data-look="small"], [data-look="back"]) .disc { width: 26px; height: 26px; border-radius: 13px; }
+.button:is([data-look="small"], [data-look="back"]) .disc svg { width: 14px; height: 14px; }
+.button[data-look="back"] { flex-direction: row-reverse; padding: 0 16px 0 5px; }
+/* Previous and next. Drawn in the text colour, so it also works on the dark photo viewer. */
+.round {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: scale 146ms ease-out, background-color 120ms ease-out;
+}
+.round svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) {
+  .button:hover { background: color-mix(in oklch, var(--ink) 88%, var(--paper)); }
+  .button:is([data-look="outline"], [data-look="small"], [data-look="back"]):hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .round:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+  .button:hover .disc svg { translate: var(--to); }
+  .button:hover .disc svg:first-child { translate: 0 0; }
+}
+.button:active { scale: .97; transition-duration: 80ms; }
+.round:active { scale: .95; }
+.button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.round:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .button, .round, .disc svg { transition: none; }
+  .button:active, .round:active { scale: 1; }
+}

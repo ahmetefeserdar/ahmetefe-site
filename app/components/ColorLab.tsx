@@ -53,12 +53,11 @@ export default function ColorLab({
         <span className="live-swatch" aria-hidden="true" />
       </button>
       <div className="lab-body">
-      <div className="gamut-switch color-mode-switch" aria-label="Site color character">
+      <div className="pill-switch lab-mode" role="group" aria-label="Site color character">
         {(["Simple", "P3", "sRGB"] as const).map((item) => (
           <button
             key={item}
             type="button"
-            className={mode === item ? "active" : ""}
             onClick={() => { setMode(item); setGamut(item === "Simple" ? "P3" : item); }}
             aria-pressed={mode === item}
           >
@@ -73,13 +72,13 @@ export default function ColorLab({
         <label className="simple-brightness"><span>Page brightness</span><input aria-label="Page brightness" type="range" min="42" max="72" value={light} style={exposureTrack} onChange={event => setLight(Number(event.target.value))} /></label>
         <div className="lab-tone">
           <span id="page-tone-label">Page tone</span>
-          <div className="tone-switch" role="group" aria-labelledby="page-tone-label">
+          <div className="pill-switch" role="group" aria-labelledby="page-tone-label">
             {([["Warm", WARM_KELVIN], ["Cool", COOL_KELVIN]] as const).map(([label, value]) => (
               <button key={label} type="button" aria-pressed={kelvin === value} onClick={() => setKelvin(value)} title={`${label} paper · ${value}K`}>{label}</button>
             ))}
           </div>
         </div>
-        <button className="reset-palette" type="button" onClick={() => { setHue(12); setChroma(88); setLight(58); setKelvin(WARM_KELVIN); }}>Reset to original <span aria-hidden="true">↺</span></button>
+        <button className="pill-chip" type="button" onClick={() => { setHue(12); setChroma(88); setLight(58); setKelvin(WARM_KELVIN); }}>Reset to original <span aria-hidden="true">↺</span></button>
       </div> : <div className="lab-controls">
         <label>
           <span><b>Accent hue</b><em>{hue}°</em></span>
