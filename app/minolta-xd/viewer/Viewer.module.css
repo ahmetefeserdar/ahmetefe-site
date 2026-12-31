@@ -79,14 +79,17 @@ html[data-theme="dark"] .viewer {
 .card progress::-webkit-progress-value { background: var(--accent); }
 .card progress::-moz-progress-bar { background: var(--accent); }
 
-@media (max-width: 760px) {
+/* Beside the open list there is no room for the whole bar in one row. */
+@media (max-width: 960px) {
   .sections { top: 64px; left: 16px; transform: none; }
+}
+@media (max-width: 760px) {
   .viewer[data-list="true"] { grid-template-columns: minmax(0, 1fr); }
   .list { position: absolute; inset: 112px 12px 12px; z-index: 3; border: 0; border-radius: var(--round-card); box-shadow: var(--lift-card); }
   .groups li button { padding: 9px 12px; }
   .card { bottom: 12px; }
 }
-/* Leaves room for the switches beside it. */
+/* Leaves room for the pieces beside each other. */
 @media (max-width: 380px) {
-  .sections button { padding-inline: 8px !important; }
+  .viewer .sections button, .viewer .views button { padding-inline: 8px; }
 }

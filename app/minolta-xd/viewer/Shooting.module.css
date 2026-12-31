@@ -90,6 +90,9 @@ div.switches { border-radius: var(--round-card) !important; display: grid; gap: 
 .result figcaption h2 { font-size: 19px; }
 .result figcaption button { flex: none; }
 
+@media (max-width: 960px) {
+  .finder { padding-top: 108px; }
+}
 @media (max-width: 760px) {
   .finder { padding: 108px 12px 372px; }
   div.deck { padding: 12px 10px 8px; }
