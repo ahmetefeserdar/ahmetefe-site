@@ -13,6 +13,16 @@ Open http://localhost:3000. Run `npm run lint` and `npx tsc --noEmit` for checks
 `npm run build` (also `npm run export`) generates the static site in `out/`.
 Deploy that directory; `next start` is not supported by this static-export setup.
 
+## Deployment
+
+Merging to `main` does not publish the site. On GitHub, open Actions, choose
+**Deploy to prod** and press **Run workflow**. It checks and builds `main`, then
+uploads `out/` to Cloudflare Pages.
+
+It needs two repository secrets, `CLOUDFLARE_API_TOKEN` (permission: Account,
+Cloudflare Pages, Edit) and `CLOUDFLARE_ACCOUNT_ID`. Automatic production
+deployments must be off in the Pages project, under Settings, Build, Branch control.
+
 ## Structure
 
 - `app/`: pages, metadata, icons and `globals.css`.
