@@ -18,7 +18,7 @@
   overflow: hidden;
   color: var(--ink);
   background: var(--desk);
-  font: 15px/1.45 "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
+  font: 15px/1.45 var(--font-geist-sans);
 }
 html[data-theme="dark"] .viewer {
   --desk: #564c44;
@@ -29,11 +29,11 @@ html[data-theme="dark"] .viewer {
 .viewer[data-list="true"] { grid-template-columns: 272px minmax(0, 1fr); }
 .viewer button { border: 0; border-radius: var(--round); padding: 8px 12px; color: inherit; background: none; font: inherit; cursor: pointer; }
 .viewer button:disabled { cursor: default; opacity: .5; }
-.viewer .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); }
+.viewer .button { border-radius: 999px; padding-inline: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); }
 .viewer .button:hover:not(:disabled) { background: var(--hover); }
 .viewer .primary { border-color: transparent; color: #fff; background: var(--press); font-weight: 600; }
 .viewer .primary:hover:not(:disabled) { background: color-mix(in srgb, var(--press) 86%, #000); }
-.viewer button:focus-visible, .card summary:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+.viewer button:focus-visible, .card summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 
 .list { display: flex; min-height: 0; flex-direction: column; border-right: 1px solid var(--line); background: var(--paper); }
 .list header { padding: 22px 20px 14px; }
@@ -43,7 +43,7 @@ html[data-theme="dark"] .viewer {
 .groups section { padding: 4px 0; background: linear-gradient(var(--line), var(--line)) 12px 0 / calc(100% - 24px) 1px no-repeat; }
 .group { display: flex; width: 100%; justify-content: space-between; font-weight: 600 !important; }
 .groups ul { margin: 0 0 6px; padding: 0; list-style: none; }
-.groups li button { display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 8px; padding: 5px 12px; text-align: left; }
+.groups li button { display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 8px; padding: 5px 12px; border-radius: 999px !important; text-align: left; }
 .groups li button[data-out="true"] { color: var(--muted); }
 .groups li button[data-lit="true"], .groups li button:hover:not(:disabled) { background: rgba(239, 102, 69, .16); }
 .groups li button[aria-pressed="true"] { color: var(--paper); background: var(--ink); }
@@ -53,12 +53,12 @@ html[data-theme="dark"] .viewer {
 .stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
 .tip { position: absolute; top: 0; left: 0; z-index: 2; padding: 4px 9px; border-radius: var(--round); color: #fff; background: rgba(23, 23, 19, .9); font-size: var(--small); white-space: nowrap; pointer-events: none; }
 /* The bar along the top: loose pieces of the same height. */
-.toggle, .views, .sections, .corner { position: absolute; top: 16px; z-index: 2; height: 38px; border-radius: var(--round); background: var(--paper) !important; box-shadow: var(--lift); }
+.toggle, .views, .sections, .corner { position: absolute; top: 16px; z-index: 2; height: 40px; border-radius: 20px !important; background: var(--paper) !important; box-shadow: var(--lift); }
 .toggle { left: 16px; }
 .views, .corner { right: 16px; }
 .corner { display: flex; align-items: center; gap: 9px; padding: 0 12px; cursor: pointer; }
 .views, .sections { display: flex; padding: 3px; }
-.viewer .views button, .viewer .sections button { padding: 0 13px; border-radius: 6px; }
+.viewer .views button, .viewer .sections button { padding: 0 16px; border-radius: 17px; }
 .viewer .views button:hover:not([aria-pressed="true"]), .viewer .sections button:hover:not([aria-pressed="true"]) { background: var(--hover); }
 .sections { left: 50%; transform: translateX(-50%); }
 .viewer .sections button[aria-pressed="true"], .viewer .views button[aria-pressed="true"], .viewer .actions button[aria-pressed="true"] { color: var(--paper); background: var(--ink); }
@@ -71,7 +71,7 @@ html[data-theme="dark"] .viewer {
 .card ol { max-height: 150px; margin: 8px 0 0; padding-left: 26px; overflow-y: auto; color: var(--muted); font-size: var(--small); }
 .actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 .actions > div { display: flex; flex: 1; justify-content: center; font-variant-numeric: tabular-nums; }
-.actions > div button { padding: 5px 9px; }
+.viewer .actions > div button { padding: 5px 12px; border-radius: 999px; }
 .now { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .now span { color: var(--muted); font-size: var(--small); font-variant-numeric: tabular-nums; }
 .card progress { display: block; width: 100%; height: 4px; margin-top: 12px; overflow: hidden; appearance: none; border: 0; border-radius: 2px; background: var(--line); }
@@ -79,10 +79,17 @@ html[data-theme="dark"] .viewer {
 .card progress::-webkit-progress-value { background: var(--accent); }
 .card progress::-moz-progress-bar { background: var(--accent); }
 
-@media (max-width: 760px) {
+/* Beside the open list there is no room for the whole bar in one row. */
+@media (max-width: 960px) {
   .sections { top: 64px; left: 16px; transform: none; }
+}
+@media (max-width: 760px) {
   .viewer[data-list="true"] { grid-template-columns: minmax(0, 1fr); }
   .list { position: absolute; inset: 112px 12px 12px; z-index: 3; border: 0; border-radius: var(--round-card); box-shadow: var(--lift-card); }
   .groups li button { padding: 9px 12px; }
   .card { bottom: 12px; }
+}
+/* Leaves room for the pieces beside each other. */
+@media (max-width: 380px) {
+  .viewer .sections button, .viewer .views button { padding-inline: 8px; }
 }

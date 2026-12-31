@@ -18,7 +18,7 @@ html[data-theme="dark"] :is(.plate, .dial) { outline: 1px solid var(--line); out
 .dial button { padding: 0 !important; color: #b9b4a8 !important; font-size: 12px !important; white-space: nowrap; }
 .dial button:hover:not(:disabled) { color: #fff !important; background: rgba(255, 255, 255, .1) !important; }
 .control[data-idle="true"] output { opacity: .6; }
-.control button:focus-visible { outline: 2px solid var(--accent) !important; outline-offset: -3px !important; }
+.control button:focus-visible { outline: 2px solid currentColor !important; outline-offset: -3px !important; }
 
 .cassette { flex: none; width: 46px; height: 64px; }
 .cassette text { font: 800 9.5px "Avenir Next", Arial, sans-serif; text-anchor: middle; }

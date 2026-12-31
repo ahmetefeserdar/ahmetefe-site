@@ -9,6 +9,7 @@ import FilmStock from "./FilmStock";
 import CopyLink from "./CopyLink";
 import { collections, rolls, photos, digitalPhotos, orderedPhotos, type Photo } from "../data/photos";
 import frameLoader from "../lib/frame-loader";
+import ArrowButton from "./ArrowButton";
 import styles from "./Gallery.module.css";
 
 const views = ["Selected work", "Collections", "Film journal", "Map"] as const;
@@ -34,7 +35,7 @@ function matchesMedium(photo: Photo, medium: string) {
 function LayoutButton({ sheet, toggle }: { sheet: boolean; toggle: () => void }) {
   const label = sheet ? "Gallery view" : "Contact sheet";
   return (
-    <button className={styles.layout} data-sheet={sheet} aria-label={label} title={label}
+    <button className={`pill-chip ${styles.layout}`} data-sheet={sheet} aria-label={label} title={label}
       type="button" onClick={toggle}>
       <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
         {sheet ? <path d="M1 2h6v14H1zM9 2h8v6H9zM9 10h8v6H9z" /> :
@@ -136,25 +137,25 @@ export default function Gallery({ onOpen }: Props) {
       </div>
       {selected && (
         <div className={styles.filters}>
-          <select aria-label="Location" value={place} onChange={event => {
+          <span className="pill-select"><select aria-label="Location" value={place} onChange={event => {
             setPlace(event.target.value);
             if (!photos.some(p => matchesMedium(p, medium) && matchesPlace(p, event.target.value))) setMedium(media[0]);
             setExpanded(false);
           }}>
             {places.map(value => <option key={value}>{value}</option>)}
-          </select>
-          <select aria-label="Photographic medium" value={medium} onChange={event => {
+          </select></span>
+          <span className="pill-select"><select aria-label="Photographic medium" value={medium} onChange={event => {
             setMedium(event.target.value);
             if (!photos.some(p => matchesMedium(p, event.target.value) && matchesPlace(p, place))) setPlace(places[0]);
             setExpanded(false);
           }}>
             {media.map(value => <option key={value}>{value}</option>)}
-          </select>
+          </select></span>
           <small aria-live="polite">{sequence.length} photos</small>
         </div>
       )}
       {gear && <div className={styles.gearFilter}><h3>{gear} <small>{sequence.length} photos</small></h3>
-        <button type="button" onClick={() => go("portfolio")}>Clear filter ×</button></div>}
+        <button className="pill-chip" type="button" onClick={() => go("portfolio")}>Clear filter <span aria-hidden="true">×</span></button></div>}
       {map ? <PhotoMap active={pin} select={setPin} open={openShoot} /> : index && journal ? (
         <RollLibrary />
       ) : index ? (
@@ -175,9 +176,9 @@ export default function Gallery({ onOpen }: Props) {
             <div className={styles.story} data-film={!!shoot.roll}>
               <div>
                 {shoot.roll && shoot.cover.film && <FilmStock stock={shoot.cover.film.stock} />}
-                {view === "Collections" && <button type="button" onClick={backToIndex}>← {fromMap === shoot.id ? "Back to map" : "All collections"}</button>}
+                {view === "Collections" && <div className={styles.back}><ArrowButton look="back" onClick={backToIndex}>{fromMap === shoot.id ? "Back to map" : "All collections"}</ArrowButton></div>}
                 {journal && <div className={styles.rollNav}>
-                  {rolls.length > 1 && <button type="button" onClick={() => go("film")}>← All rolls</button>}
+                  {rolls.length > 1 && <ArrowButton look="back" onClick={() => go("film")}>All rolls</ArrowButton>}
                   <small>Roll {shoot.roll}</small>
                 </div>}
                 <h3 ref={heading} tabIndex={-1}>{shoot.title}</h3>
@@ -186,7 +187,7 @@ export default function Gallery({ onOpen }: Props) {
               <div>
                 {shoot.note && <p>{shoot.note}</p>}
                 {shoot.roll && shoot.cover.film && <small>{shoot.locations}<br />{shoot.equipment}<br />{shoot.cover.film.stock} · {shoot.cover.film.format}</small>}
-                <CopyLink className={styles.share} path={photoPath} />
+                <CopyLink className={`pill-chip ${styles.share}`} path={photoPath} />
               </div>
             </div>
           )}
@@ -233,10 +234,10 @@ export default function Gallery({ onOpen }: Props) {
           {selected && sequence.length > 12 && (
             <div className="gallery-expansion">
               <p>{displayed.length} of {sequence.length} photographs</p>
-              <button type="button" aria-expanded={expanded} onClick={() => {
+              <ArrowButton look="outline" arrow={expanded ? "up" : "down"} expanded={expanded} onClick={() => {
                 setExpanded(!expanded);
                 if (expanded) document.getElementById("portfolio")?.scrollIntoView({ behavior: "instant" });
-              }}>{expanded ? "Back to selected frames" : `Show all ${sequence.length} photographs`}</button>
+              }}>{expanded ? "Back to selected frames" : `Show all ${sequence.length} photographs`}</ArrowButton>
             </div>
           )}
         </>

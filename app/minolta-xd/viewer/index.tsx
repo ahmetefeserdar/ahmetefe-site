@@ -17,6 +17,8 @@ async function fetchModels() {
 const Viewer = dynamic(async () => {
   const [viewer, models] = await Promise.all([import("./App.tsx"), fetchModels()]);
   await viewer.loadModels(models);
+  // The mat's labels are drawn once, so any font the page is still downloading has to arrive first.
+  await document.fonts.ready;
   return viewer;
 }, {
   ssr: false,

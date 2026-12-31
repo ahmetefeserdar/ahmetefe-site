@@ -37,12 +37,14 @@ export function PhotoMap({ active, select, open }: Props) {
   return (
     <div className={styles.atlas}>
       <div>
-        <div className={styles.regions} role="group" aria-label="Map region">
-          {regions.map(name => (
-            <button key={name} type="button" aria-pressed={region === name}
-              onClick={() => reset(name)}>{name}</button>
-          ))}
-          <button type="button" disabled={!active} onClick={() => reset()}>Reset view</button>
+        <div className={styles.regions}>
+          <div className="pill-switch" role="group" aria-label="Map region">
+            {regions.map(name => (
+              <button key={name} type="button" aria-pressed={region === name}
+                onClick={() => reset(name)}>{name}</button>
+            ))}
+          </div>
+          <button className="pill-chip" type="button" disabled={!active} onClick={() => reset()}>Reset view</button>
         </div>
         <div key={region} className={styles.map} role="group" aria-label={region + " photo locations"}>
           <div className={styles.land} style={{ backgroundImage: "url(" + maps[region].src + ")",

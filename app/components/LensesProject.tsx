@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ArrowButton from "./ArrowButton";
 import styles from "./LensesProject.module.css";
 
 // Measurements from the lenses.fyi catalog, Sony E versions only.
@@ -37,9 +38,7 @@ export default function LensesProject() {
           A Python pipeline brings together open datasets and manufacturers’
           specifications. You can trace measurements back to their sources.
         </p>
-        <a className={styles.visit} href="https://lenses.fyi/" target="_blank" rel="noopener noreferrer">
-          Explore lenses.fyi<span className="sr-only"> (opens in a new tab)</span>
-        </a>
+        <div className={styles.visit}><ArrowButton href="https://lenses.fyi/">Explore lenses.fyi</ArrowButton></div>
       </div>
       <div className={styles.preview} role="group" aria-label="Compare my Sony A7C lenses">
         <div className={styles.previewBar}>My A7C lenses <span>Same scale</span></div>
@@ -73,12 +72,12 @@ export default function LensesProject() {
                 </svg>
               </div>
               <figcaption>
-                <select aria-label={side === 0 ? "Left lens" : "Right lens"} value={pair[side]}
+                <span className="pill-select"><select aria-label={side === 0 ? "Left lens" : "Right lens"} value={pair[side]}
                   onChange={event => choose(side, Number(event.target.value))}>
                   {lenses.map((choice, index) => (
                     <option key={choice.icon} value={index}>{choice.name}</option>
                   ))}
-                </select>
+                </select></span>
                 <small>Ø {lens.diameter} × {lens.length} mm · {lens.weight} g</small>
               </figcaption>
             </figure>

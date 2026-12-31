@@ -1,29 +1,16 @@
 .archive { margin-top: 32px; scroll-margin-top: 12px; }
 .archive button, .archive select { cursor: pointer; }
-.archive select { color: var(--ink); background: var(--paper); min-height: 44px; font-size: 13px; }
-.archive select:focus-visible { outline: 2px solid var(--accent-text); }
 .archive small { font: 11px/1.6 var(--font-geist-mono); color: var(--muted); }
 .toolbar, .views, .filters { display: flex; align-items: center; gap: 24px; }
 .toolbar { justify-content: space-between; border-block: 1px solid var(--line); }
-.views button, .layout, .story button { color: var(--muted); font-size: 15px; min-height: 52px; }
+.views button { color: var(--muted); font-size: 15px; min-height: 52px; }
 .views button { position: relative; }
 .views button[aria-pressed=true] { color: var(--ink); }
 .views button[aria-pressed=true]::after {
   content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--accent-text);
 }
-.toolbar button:hover, .layout[data-sheet=true], .story button:hover { color: var(--accent-text); }
-.layout, .story button { font-size: 13px; }
-.layout {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  border-radius: 5px;
-  min-width: 138px;
-  min-height: 40px;
-}
-.layout[data-sheet=true] { background: var(--accent-soft); color: var(--ink); }
-.layout:active { transform: translateY(1px); }
+.views button:hover { color: var(--accent-text); }
+.layout { min-width: 138px; }
 .library button {
   display: grid;
   grid-template-columns: 90px 1fr 1fr;
@@ -33,7 +20,7 @@
   text-align: left;
   padding: 26px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.55;
 }
 .library button > span:first-of-type { display: grid; gap: 6px; }
@@ -46,7 +33,7 @@
   .library button > span:last-of-type { grid-column: 2 / -1; }
   .library strong { font-size: 23px; }
 }
-.filters { margin-block: 6px 18px; gap: 16px; }
+.filters { margin-block: 16px 20px; gap: 8px; }
 .filters small { margin-left: auto; }
 .collections {
   display: grid;
@@ -67,9 +54,9 @@
 }
 .story h3 { margin: 6px 0; font: italic clamp(32px, 3.6vw, 52px)/1.1 var(--serif); letter-spacing: -.04em; }
 .story h3:focus { outline: none; }
-.story p { max-width: 48ch; font-size: 16px; line-height: 1.55; }
+.story p { max-width: 48ch; font-size: 15px; line-height: 1.55; }
 .story p + small { display: block; margin-top: 14px; }
-.story button { min-height: 44px; margin-top: -12px; }
+.back { margin-bottom: 14px; }
 .gallery { display: flex; flex-wrap: wrap; align-items: start; gap: 32px 22px; }
 .print {
   display: block;
@@ -88,7 +75,7 @@
 @media (max-width: 850px) {
   .gallery { gap: 20px 12px; }
   .print { flex-basis: calc(var(--mobile) - .1px); }
-  .print em { font-size: 14px; }
+  .print em { font-size: 15px; }
   .print span small { display: none; }
 }
 @media (max-width: 650px) {
@@ -96,12 +83,10 @@
   .toolbar { gap: 10px; }
   .views { flex: 1; justify-content: space-between; gap: 4px; }
   .views button { font-size: clamp(12px, 3.3vw, 15px); }
-  .layout { min-width: 40px; }
+  .archive .layout { min-width: 40px; padding: 0; }
   .layout span { display: none; }
-  .filters { gap: 8px; margin-block: 2px 10px; }
-  .filters select { font-size: 12px; }
+  .filters { margin-block: 12px 16px; }
   .story { grid-template-columns: 1fr; gap: 14px; }
-  .story p { font-size: 14px; }
 }
 @media (max-width: 600px) {
   .collections { grid-template-columns: 1fr; gap: 26px; margin-top: 20px; }
@@ -115,8 +100,7 @@
 }
 .gearFilter { margin: 24px 0; flex-wrap: wrap; }
 .gearFilter h3, .atlas h3 { font: italic 26px var(--serif); }
-.gearFilter button, .story .share { color: var(--accent-text); font-size: 13px; }
-.story .share { display: block; margin: 4px 0 0; }
+.share { min-width: 112px; margin-top: 14px; }
 .story img { float: left; width: clamp(62px, 8vw, 108px); height: auto; margin: 0 20px 10px 0; transform: rotate(-6deg); }
 .strip {
   display: grid;
@@ -135,9 +119,7 @@
 .strip small { display: block; text-align: left; margin: 6px 0 0; color: #e0ac66; }
 .strip button:hover img { outline: 1px solid #e0ac66; }
 .atlas { display: grid; grid-template-columns: 1.55fr 1fr; gap: 4vw; margin-top: 20px; align-items: start; }
-.regions { display: flex; gap: 22px; }
-.regions button { min-height: 44px; font-size: 14px; color: var(--muted); }
-.regions button[aria-pressed=true], .regions button:hover { color: var(--accent-text); }
+.regions { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .map {
   position: relative;
   aspect-ratio: 800 / 620;
@@ -172,8 +154,10 @@
 .map button[data-side=left] span { left: auto; right: calc(50% + 12px); }
 .map button:hover, .map button[data-highlight=true] { color: #a52e10; }
 .map button[data-highlight=true]::before { background: #ce401b; box-shadow: 0 0 0 2px #fff9ed, 0 0 0 8px #d34e2633; }
-.regions button:last-child { margin-left: auto; font-size: 12px; }
 .regions button:disabled { visibility: hidden; }
+/* These two sit on surfaces that keep their colour in both themes. */
+.archive .map button:focus-visible { outline-color: #171713; }
+.archive .strip button:focus-visible { outline-color: #e0ac66; }
 .land { position: absolute; inset: 0; background-size: 100% 100%; transform-origin: top left; }
 @media (prefers-reduced-motion: no-preference) {
   .land, .map button {
@@ -184,7 +168,7 @@
 }
 .map button[tabindex="-1"] { pointer-events: none; opacity: 0; }
 .map button[data-highlight=true] { z-index: 1; }
-.atlas section { padding-top: 44px; }
+.atlas section { padding-top: 54px; }
 .atlas section > div { border-top: 1px solid var(--line); }
 .atlas section > div:last-child { border-bottom: 1px solid var(--line); }
 .place {
@@ -197,8 +181,9 @@
   font: italic clamp(21px, 2vw, 30px)/1.1 var(--serif);
   letter-spacing: -.025em;
 }
+.place:hover i { color: var(--paper); background: var(--ink); }
 .place small { margin-left: auto; white-space: nowrap; letter-spacing: normal; }
-.atlas section i { color: var(--accent-text); font: 16px var(--font-geist-mono); }
+.atlas section i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 13px; color: var(--ink); background: color-mix(in srgb, var(--ink) 9%, transparent); font: 15px/1 var(--font-geist-mono); letter-spacing: 0; }
 .atlas section [data-highlight=true] .place, .visits button:hover { color: var(--accent-text); }
 .visits { margin-top: -8px; padding-bottom: 12px; }
 .visits button {
@@ -222,6 +207,6 @@
 }
 @media (max-width: 380px) {
   .toolbar { gap: 2px; }
-  .layout { min-width: 34px; }
+  .archive .layout { min-width: 34px; }
   .views { flex-wrap: wrap; }
 }

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState, useSyncExternalStore } from "react";
+import ArrowButton, { RoundButton } from "./ArrowButton";
 import styles from "./Journey.module.css";
 
 const monthNumber = (date: string) => {
@@ -120,7 +121,7 @@ export default function Journey() {
   return (
     <section className={styles.journey} id="journey" aria-labelledby="journey-title">
       <div className={styles.inner} id="chapters">
-        <div className="section-marker"><span>02</span><p>Journey</p></div>
+        <p className="section-marker">Journey</p>
         <div className={styles.heading}>
           <h2 id="journey-title">Work <em>&amp; study.</em></h2>
           <p>Select a role or degree to read about it.</p>
@@ -166,12 +167,8 @@ export default function Journey() {
           <span className="eyebrow">{active.endDate ? "Previously" : "Currently"}</span>
           <span className={styles.count}>{String(index + 1).padStart(2, "0")} / {String(journeyItems.length).padStart(2, "0")}</span>
           {[-1, 1].map(direction => (
-            <button key={direction} type="button" onClick={() => step(direction)}
-              aria-label={direction === 1 ? "Next chapter" : "Previous chapter"} aria-controls="journey-detail">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                <path d="M3 12h18m-7-7 7 7-7 7" transform={direction === 1 ? undefined : "rotate(180 12 12)"} />
-              </svg>
-            </button>
+            <RoundButton key={direction} arrow={direction === 1 ? "right" : "left"} onClick={() => step(direction)}
+              label={direction === 1 ? "Next chapter" : "Previous chapter"} controls="journey-detail" />
           ))}
         </div>
         <div id="journey-detail" aria-live="polite" aria-atomic="true">
@@ -188,7 +185,7 @@ export default function Journey() {
             </div>
             <div className={styles.copy}>
               <p>{active.detail}</p>
-              {active.id === "bachelors" && <a href="#thesis">Read about my thesis ↘</a>}
+              {active.id === "bachelors" && <div className={styles.more}><ArrowButton look="small" arrow="down" href="#thesis">Read about my thesis</ArrowButton></div>}
             </div>
           </article>
         </div>
